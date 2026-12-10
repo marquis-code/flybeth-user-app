@@ -1,6 +1,10 @@
 {
   "routes": [
     {
+      "src": "/p/([^/]+)",
+      "dest": "https://api.flybeth.com/api/v1/packages/$1/preview"
+    },
+    {
       "src": "/(.*)",
       "dest": "/index.html"
     }
