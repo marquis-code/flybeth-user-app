@@ -1,12 +1,12 @@
 {
-  "routes": [
+  "rewrites": [
     {
-      "src": "/p/([^/]+)",
-      "dest": "https://api.flybeth.com/api/v1/packages/$1/preview"
+      "source": "/p/:id",
+      "destination": "https://api.flybeth.com/api/v1/packages/:id/preview"
     },
     {
-      "src": "/(.*)",
-      "dest": "/index.html"
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
