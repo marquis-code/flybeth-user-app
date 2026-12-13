@@ -5,7 +5,17 @@
          `overflow-hidden` here also clipped the open date picker. -->
     <section class="relative bg-[#0D1DAD]">
       <div class="pointer-events-none absolute inset-0 overflow-hidden">
-        <div class="absolute inset-0 bg-[radial-gradient(125%_120%_at_50%_-25%,#1A2ED4_0%,#0D1DAD_46%,#0A1485_100%)]"></div>
+        <div
+          v-if="heroImage"
+          class="absolute inset-0 bg-cover bg-center"
+          :style="{ backgroundImage: `url(${heroImage})` }"
+        ></div>
+        <div
+          class="absolute inset-0"
+          :class="heroImage
+            ? 'bg-[linear-gradient(180deg,rgba(10,20,90,.55)_0%,rgba(10,20,90,.78)_100%)]'
+            : 'bg-[radial-gradient(125%_120%_at_50%_-25%,#1A2ED4_0%,#0D1DAD_46%,#0A1485_100%)]'"
+        ></div>
         <div
           class="absolute inset-0 opacity-[0.18]"
           style="background-image: radial-gradient(rgba(255,255,255,0.45) 1.5px, transparent 1.5px); background-size: 24px 24px;"
@@ -243,6 +253,7 @@
 
 <script setup lang="ts">
 const { content } = useSiteContent()
+const heroImage = computed(() => content('hero.backgroundImage', ''))
 // `TopHotelDeals` lives in components/stays/, so its auto-import name would be
 // `StaysTopHotelDeals` — import it explicitly to keep the short tag name.
 import TopHotelDeals from '~/components/stays/TopHotelDeals.vue'
