@@ -34,13 +34,9 @@
               <h2 class="text-2xl text-black">Information We Collect</h2>
             </div>
             <div class="text-black leading-relaxed pl-0 md:pl-14 space-y-4">
-              <p>We may collect, use, store and transfer different kinds of personal data about you which we have grouped together as follows:</p>
+              <p>{{ content('privacy.collectIntro', 'We may collect, use, store and transfer different kinds of personal data about you which we have grouped together as follows:') }}</p>
               <ul class="list-disc pl-5 space-y-2">
-                <li><strong>Identity Data:</strong> includes first name, last name, username or similar identifier, and title.</li>
-                <li><strong>Contact Data:</strong> includes billing address, delivery address, email address and telephone numbers.</li>
-                <li><strong>Financial Data:</strong> includes bank account and payment card details (processed securely via our partners).</li>
-                <li><strong>Transaction Data:</strong> includes details about payments to and from you and other details of products and services you have purchased from us.</li>
-                <li><strong>Technical Data:</strong> includes internet protocol (IP) address, your login data, browser type and version, and device information.</li>
+                <li v-for="item in collectItems" :key="item.label"><strong>{{ item.label }}:</strong> {{ item.text }}</li>
               </ul>
             </div>
           </section>
@@ -51,7 +47,7 @@
               <h2 class="text-2xl text-black">How We Use Your Data</h2>
             </div>
             <p class="text-black leading-relaxed pl-0 md:pl-14">
-              We use your data to facilitate your bookings, manage your account, provide customer support, and, where permitted, send you marketing communications about our latest travel deals. We only process your personal data when we have a legal basis to do so, such as the performance of a contract or your explicit consent.
+              {{ content('privacy.use', 'We use your data to facilitate your bookings, manage your account, provide customer support, and, where permitted, send you marketing communications about our latest travel deals. We only process your personal data when we have a legal basis to do so, such as the performance of a contract or your explicit consent.') }}
             </p>
           </section>
 
@@ -61,7 +57,7 @@
               <h2 class="text-2xl text-black">Third-Party Service Providers</h2>
             </div>
             <p class="text-black leading-relaxed pl-0 md:pl-14">
-              To provide our services, we share your data with trusted partners including verified airlines, accommodation providers, and secure payment processors. These third parties are only allowed to process your data for specified purposes and in accordance with our instructions.
+              {{ content('privacy.thirdParty', 'To provide our services, we share your data with trusted partners including verified airlines, accommodation providers, and secure payment processors. These third parties are only allowed to process your data for specified purposes and in accordance with our instructions.') }}
             </p>
           </section>
 
@@ -71,7 +67,7 @@
               <h2 class="text-2xl text-black">Data Security</h2>
             </div>
             <p class="text-black leading-relaxed pl-0 md:pl-14">
-              We have put in place appropriate security measures to prevent your personal data from being accidentally lost, used or accessed in an unauthorised way, altered or disclosed. We limit access to your personal data to those employees, agents, contractors and other third parties who have a business need to know.
+              {{ content('privacy.security', 'We have put in place appropriate security measures to prevent your personal data from being accidentally lost, used or accessed in an unauthorised way, altered or disclosed. We limit access to your personal data to those employees, agents, contractors and other third parties who have a business need to know.') }}
             </p>
           </section>
 
@@ -81,7 +77,7 @@
               <h2 class="text-2xl text-black">Your Legal Rights</h2>
             </div>
             <p class="text-black leading-relaxed pl-0 md:pl-14">
-              Under certain circumstances, you have rights under data protection laws in relation to your personal data, including the right to request access, correction, erasure, restriction, transfer, or to object to processing.
+              {{ content('privacy.rights', 'Under certain circumstances, you have rights under data protection laws in relation to your personal data, including the right to request access, correction, erasure, restriction, transfer, or to object to processing.') }}
             </p>
           </section>
 
@@ -111,6 +107,19 @@
 
 <script setup lang="ts">
 const { content } = useSiteContent()
+
+const collectItems = computed(() => {
+  const raw = content('privacy.collectItems', '')
+  if (!raw) return []
+  return raw
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [label, ...rest] = line.split('|')
+      return { label: (label || '').trim(), text: rest.join('|').trim() }
+    })
+})
 // Privacy Policy Page
 </script>
 

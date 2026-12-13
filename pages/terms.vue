@@ -44,7 +44,7 @@
               <h2 class="text-2xl  text-black">Cancellation & refunds</h2>
             </div>
             <p class="text-black leading-relaxed pl-14">
-              Cancellation policies vary by provider. Flybeth acts as an intermediary, and as such, any refund requests are subject to the policies of the respective airlines or hotels. Service charges paid to Flybeth are generally non-refundable unless otherwise stated.
+              {{ content('terms.cancel', 'Cancellation policies vary by provider. Flybeth acts as an intermediary, and as such, any refund requests are subject to the policies of the respective airlines or hotels. Service charges paid to Flybeth are generally non-refundable unless otherwise stated.') }}
             </p>
           </section>
 
@@ -54,7 +54,7 @@
               <h2 class="text-2xl  text-black">Liability</h2>
             </div>
             <p class="text-black leading-relaxed pl-14">
-              Flybeth is not liable for any delays, cancellations, or disruptions caused by the travel providers. We strongly recommend that all travellers obtain comprehensive travel insurance to cover unexpected changes to their itinerary.
+              {{ content('terms.liability', 'Flybeth is not liable for any delays, cancellations, or disruptions caused by the travel providers. We strongly recommend that all travellers obtain comprehensive travel insurance to cover unexpected changes to their itinerary.') }}
             </p>
           </section>
 
