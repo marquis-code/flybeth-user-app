@@ -326,56 +326,87 @@ const tabContent: Record<string, { description: string; links: { name: string; p
   },
 });
 
-// ── Main link columns ─────────────────────────────────────
-const linkColumns = [
+// ── Main link columns (admin-editable) ────────────────────
+const parseLinks = (raw: string, fallback: Array<{ label: string; to: string | null }>) => {
+  const lines = String(raw || '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+  if (!lines.length) return fallback
+  return lines.map((line) => {
+    const [label, path] = line.split('|').map((part) => part.trim())
+    return { label: label || '', to: path || null }
+  })
+}
+
+const DEFAULT_COLUMNS = [
   {
     title: 'Book',
     links: [
-      { label: 'Cheap Flights',       to: '/flights' },
-      { label: 'Cheap Hotels',        to: '/stays' },
-      { label: 'Car Rentals',         to: '/cars' },
-      { label: 'Vacation Packages',   to: '/packages' },
-      { label: 'Group Travel',        to: '/group-travel' },
-      { label: 'Save & Earn $',       to: '/rewards' },
+      { label: 'Cheap Flights', to: '/flights' },
+      { label: 'Cheap Hotels', to: '/stays' },
+      { label: 'Car Rentals', to: '/cars' },
+      { label: 'Vacation Packages', to: '/packages' },
+      { label: 'Group Travel', to: '/group-travel' },
+      { label: 'Save & Earn $', to: '/rewards' },
     ],
   },
   {
     title: 'Traveler Tools',
     links: [
-      { label: 'Check My Booking',    to: '/bookings' },
-      { label: 'Customer Support',    to: '/help' },
-      { label: 'Online Check-in',     to: '/online-check-in' },
-      { label: 'Airline Baggage Fees',to: '/baggage-fees' },
+      { label: 'Check My Booking', to: '/bookings' },
+      { label: 'Customer Support', to: '/help' },
+      { label: 'Online Check-in', to: '/online-check-in' },
+      { label: 'Airline Baggage Fees', to: '/baggage-fees' },
       { label: 'Check Flight Status', to: '/flight-status' },
-      { label: 'Travel Inspiration',  to: '/explore' },
+      { label: 'Travel Inspiration', to: '/explore' },
     ],
   },
   {
     title: 'About Flybeth',
     links: [
-      { label: 'About Us',            to: '/contact' },
-      { label: 'Press Room',          to: null },
-      { label: 'Careers',             to: null },
-      { label: 'Affiliate Program',   to: null },
-      { label: 'Client Testimonial',  to: null },
-      { label: 'Advertise with Us',   to: null },
-      { label: 'Newsletter',          to: null },
+      { label: 'About Us', to: '/contact' },
+      { label: 'Press Room', to: null },
+      { label: 'Careers', to: null },
+      { label: 'Affiliate Program', to: null },
+      { label: 'Client Testimonial', to: null },
+      { label: 'Advertise with Us', to: null },
+      { label: 'Newsletter', to: null },
     ],
   },
   {
     title: 'Legal',
     links: [
-      { label: 'Privacy Policy',             to: '/privacy-policy' },
-      { label: 'Cookie Policy',              to: null },
-      { label: 'Price Match Promise',        to: null },
-      { label: 'Terms & Conditions',         to: '/terms' },
-      { label: 'Taxes & Fees',               to: null },
-      { label: 'Our Service Fees',           to: null },
-      { label: 'Post-Ticketing Fees',        to: null },
-      { label: 'Consumer Health Data Notice',to: null },
+      { label: 'Privacy Policy', to: '/privacy-policy' },
+      { label: 'Cookie Policy', to: null },
+      { label: 'Price Match Promise', to: null },
+      { label: 'Terms & Conditions', to: '/terms' },
+      { label: 'Taxes & Fees', to: null },
+      { label: 'Our Service Fees', to: null },
+      { label: 'Post-Ticketing Fees', to: null },
+      { label: 'Consumer Health Data Notice', to: null },
     ],
   },
-];
+]
+
+const linkColumns = computed(() => [
+  {
+    title: content('footer.bookTitle', DEFAULT_COLUMNS[0].title),
+    links: parseLinks(content('footer.bookLinks', ''), DEFAULT_COLUMNS[0].links),
+  },
+  {
+    title: content('footer.toolsTitle', DEFAULT_COLUMNS[1].title),
+    links: parseLinks(content('footer.toolsLinks', ''), DEFAULT_COLUMNS[1].links),
+  },
+  {
+    title: content('footer.aboutTitle', DEFAULT_COLUMNS[2].title),
+    links: parseLinks(content('footer.aboutLinks', ''), DEFAULT_COLUMNS[2].links),
+  },
+  {
+    title: content('footer.legalTitle', DEFAULT_COLUMNS[3].title),
+    links: parseLinks(content('footer.legalLinks', ''), DEFAULT_COLUMNS[3].links),
+  },
+])
 
 // ── Cookie categories (drawer) ────────────────────────────
 const cookieCategories = reactive([

@@ -7,7 +7,7 @@
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7 7-7" /></svg>
           Back to home
         </NuxtLink>
-        <h1 class="text-3xl md:text-4xl text-white mb-6 ">Privacy Policy</h1>
+        <h1 class="text-3xl md:text-4xl text-white mb-6 ">{{ content('privacy.heading', 'Privacy Policy') }}</h1>
         <p class="text-sm font-bold text-white/40 ">Last updated: April 19, 2026</p>
       </div>
       <!-- Abstract Background -->
@@ -110,6 +110,7 @@
 </template>
 
 <script setup lang="ts">
+const { content } = useSiteContent()
 // Privacy Policy Page
 </script>
 
