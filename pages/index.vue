@@ -13,11 +13,11 @@
         <div
           class="absolute inset-0"
           :class="heroImage
-            ? 'bg-[linear-gradient(180deg,rgba(10,20,90,.55)_0%,rgba(10,20,90,.78)_100%)]'
+            ? 'bg-[linear-gradient(180deg,rgba(8,16,64,.28)_0%,rgba(8,16,64,.52)_100%)]'
             : 'bg-[radial-gradient(125%_120%_at_50%_-25%,#1A2ED4_0%,#0D1DAD_46%,#0A1485_100%)]'"
         ></div>
         <div
-          class="absolute inset-0 opacity-[0.18]"
+          class="absolute inset-0" :class="heroImage ? 'opacity-[0.08]' : 'opacity-[0.18]'"
           style="background-image: radial-gradient(rgba(255,255,255,0.45) 1.5px, transparent 1.5px); background-size: 24px 24px;"
         ></div>
         <div class="absolute -right-24 top-6 h-72 w-72 rounded-full bg-[#EB4405]/25 blur-3xl"></div>
