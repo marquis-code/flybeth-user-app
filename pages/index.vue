@@ -17,10 +17,10 @@
         <div class="mb-8 text-center">
           <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-white/60">Flights · Hotels · Cars · Experiences</p>
           <h1 class="mt-3 text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl lg:text-[42px]">
-            Book cheap flights from hundreds of airlines
+            {{ content('hero.title', 'Book cheap flights from hundreds of airlines') }}
           </h1>
           <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/75">
-            Compare live fares, then book in one secure checkout.
+            {{ content('hero.subtitle', 'Compare live fares, then book in one secure checkout.') }}
           </p>
         </div>
         <div class="relative z-20">
@@ -220,7 +220,7 @@
     <!-- ══════════════════════ PARTNERS + CTA ══════════════════════ -->
     <section class="border-t border-[#E6EBF2] bg-white py-12">
       <div class="mx-auto max-w-7xl px-5">
-        <p class="mb-6 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-[#8A97A8]">Powered by trusted travel partners</p>
+        <p class="mb-6 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-[#8A97A8]">{{ content('trust.line', 'Powered by trusted travel partners') }}</p>
         <PartnerCarousel />
       </div>
     </section>
@@ -242,6 +242,7 @@
 </template>
 
 <script setup lang="ts">
+const { content } = useSiteContent()
 // `TopHotelDeals` lives in components/stays/, so its auto-import name would be
 // `StaysTopHotelDeals` — import it explicitly to keep the short tag name.
 import TopHotelDeals from '~/components/stays/TopHotelDeals.vue'

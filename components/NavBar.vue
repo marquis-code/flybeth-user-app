@@ -77,7 +77,7 @@
                 </div>
                 <div class="flex flex-col items-start">
                   <span class="text-sm font-bold text-gray-500  leading-none">Call 24/7 Support</span>
-                  <span class="text-[13px] font-bold text-brand-blue leading-none mt-1 whitespace-nowrap">1-844-FLYBETH</span>
+                  <span class="text-[13px] font-bold text-brand-blue leading-none mt-1 whitespace-nowrap">{{ content('brand.phone', '1-844-FLYBETH') }}</span>
                 </div>
                 <ChevronDown class="h-3.5 w-3.5 text-gray-400 ml-1 transition-transform duration-200 group-hover:rotate-180" />
               </button>
@@ -191,7 +191,7 @@
             </template>
             <template v-else>
               <NuxtLink to="/bookings" class="bg-[#0D1DAD] text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#002a66] active:bg-[#001e4d] transition-all shadow-sm">
-                Manage Booking
+                {{ content('nav.ctaLabel', 'Manage Booking') }}
               </NuxtLink>
             </template>
           </div>
@@ -209,7 +209,7 @@
               </button>
             </div>
             <NuxtLink v-if="!user" to="/bookings" class="bg-[#0D1DAD] text-white px-4 py-2 rounded-md text-[12px] font-semibold hover:bg-[#002a66] active:scale-95 transition-all shadow-sm">
-              Manage Booking
+              {{ content('nav.ctaLabel', 'Manage Booking') }}
             </NuxtLink>
             <button v-else @click="showLogoutModal = true" class="w-9 h-9 flex items-center justify-center border border-gray-200 rounded-md text-red-500">
               <LogOut class="h-4 w-4" />
@@ -357,6 +357,7 @@
 </template>
 
 <script setup lang="ts">
+const { content } = useSiteContent()
 import { ref, inject, type Ref, onMounted, onUnmounted } from 'vue'
 import { useAuth } from '@/composables/modules/auth/useAuth'
 import { useRoute, useRouter } from 'vue-router'

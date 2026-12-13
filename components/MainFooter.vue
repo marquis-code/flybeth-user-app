@@ -21,7 +21,7 @@
           <div class="flex-1 py-8 sm:py-0 pl-4 pr-4 sm:pl-16 sm:pr-4 flex flex-col sm:flex-row items-center justify-between w-full gap-6 text-center sm:text-left z-10">
              <div class="flex flex-col gap-1.5">
                <h3 class="text-xl font-bold text-black">Your trip. Designed by our 24/7 travel experts</h3>
-               <p class="text-sm text-gray-500 font-medium">Enjoy personalized planning with real human support. Call Our Travel Experts 24/7 at <span class="font-bold text-brand-blue">1-844-FLYBETH</span>.</p>
+               <p class="text-sm text-gray-500 font-medium">{{ content('footer.tagline', 'Enjoy personalized planning with real human support. Call Our Travel Experts 24/7.') }} <span class="font-bold text-brand-blue">{{ content('brand.phone', '1-844-FLYBETH') }}</span>.</p>
              </div>
              <a href="tel:18443592384" class="bg-[#1e1e96] hover:bg-[#15156a] text-white px-8 py-3 rounded-full text-sm font-bold transition-colors shadow-md shrink-0">Call us</a>
           </div>
@@ -48,7 +48,7 @@
         <p class="text-[1.05rem] font-bold">
           Have Questions?
           <span class="font-normal text-white/80"> Call us 24/7 </span>
-          <a href="tel:18443592384" class="hover:underline">1-844-FLYBETH</a>
+          <a :href="`tel:${content('brand.phoneHref', '18443592384')}`" class="hover:underline">{{ content('brand.phone', '1-844-FLYBETH') }}</a>
         </p>
       </div>
 
@@ -120,7 +120,7 @@
       </div>
       <div class="text-center text-[12px] text-gray-500 py-6 pb-16 md:pb-6 max-w-7xl mx-auto px-6">
         <p>
-          © {{ new Date().getFullYear() }} FLYBETH LLC. All rights reserved.
+          {{ content('footer.copyright', `© ${new Date().getFullYear()} FLYBETH LLC. All rights reserved.`) }}
           <NuxtLink to="/privacy-policy" class="underline text-gray-600 hover:text-black transition-colors">Privacy Policy</NuxtLink>
           and agree to our
           <NuxtLink to="/terms" class="underline text-gray-600 hover:text-black transition-colors">Terms and Conditions</NuxtLink>.
@@ -208,6 +208,7 @@
 </template>
 
 <script setup lang="ts">
+const { content } = useSiteContent()
 import { ref, reactive, onMounted } from 'vue';
 import { ShieldCheck, ChevronRight, X } from 'lucide-vue-next';
 import { flightsApi } from '@/api_factory/modules/flights';
