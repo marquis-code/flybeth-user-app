@@ -16,9 +16,12 @@
           </p>
           <div class="price">
             <span class="from">From</span>
-            <strong>${{ formatPrice(pkg.totalPrice) }}</strong>
-            <s v-if="discount">${{ formatPrice(pkg.basePrice) }}</s>
-            <span class="per">per person</span>
+            <strong>{{ money(pkg.fromPrice || pkg.totalPrice) }}</strong>
+            <s v-if="discount">{{ money(pkg.basePrice) }}</s>
+            <span class="per">per person sharing</span>
+          </div>
+          <div v-if="compositionLabels.length" class="chips">
+            <span v-for="label in compositionLabels" :key="label" class="chip">{{ label }}</span>
           </div>
         </div>
       </div>
@@ -28,11 +31,33 @@
           <h2>About this package</h2>
           <p class="description">{{ pkg.description }}</p>
 
+          <template v-if="tierRows.length">
+            <h2>Prices by occupancy</h2>
+            <div class="tiers">
+              <div v-for="tier in tierRows" :key="tier.key" class="tier">
+                <span>{{ tier.label }}</span>
+                <strong>{{ money(tier.value) }}</strong>
+              </div>
+            </div>
+          </template>
+
           <template v-if="pkg.inclusions?.length">
             <h2>What's included</h2>
             <ul class="inclusions">
               <li v-for="item in pkg.inclusions" :key="item">{{ item }}</li>
             </ul>
+          </template>
+
+          <template v-if="pkg.exclusions?.length">
+            <h2>Not included</h2>
+            <ul class="exclusions">
+              <li v-for="item in pkg.exclusions" :key="item">{{ item }}</li>
+            </ul>
+          </template>
+
+          <template v-if="pkg.terms">
+            <h2>Terms</h2>
+            <p class="description">{{ pkg.terms }}</p>
           </template>
         </div>
 
@@ -41,8 +66,14 @@
           <ul class="facts">
             <li v-if="pkg.destination"><span>Destination</span><strong>{{ pkg.destination }}</strong></li>
             <li v-if="pkg.duration"><span>Duration</span><strong>{{ pkg.duration }} nights</strong></li>
-            <li v-if="pkg.validUntil"><span>Valid until</span><strong>{{ formatDate(pkg.validUntil) }}</strong></li>
+            <li v-if="pkg.validUntil"><span>Travel until</span><strong>{{ formatDate(pkg.validUntil) }}</strong></li>
+            <li v-if="pkg.bookingDeadline"><span>Book by</span><strong>{{ formatDate(pkg.bookingDeadline) }}</strong></li>
           </ul>
+          <div v-if="pkg.contactPhone || pkg.contactEmail" class="contact">
+            <p class="card-title">Talk to us</p>
+            <a v-if="pkg.contactPhone" :href="`tel:${pkg.contactPhone}`">{{ pkg.contactPhone }}</a>
+            <a v-if="pkg.contactEmail" :href="`mailto:${pkg.contactEmail}`">{{ pkg.contactEmail }}</a>
+          </div>
           <NuxtLink to="/packages" class="btn">Browse all packages</NuxtLink>
           <NuxtLink to="/contact" class="link">Ask a travel expert →</NuxtLink>
         </aside>
@@ -64,6 +95,39 @@ const error = ref('');
 const discount = computed(() => Number(pkg.value?.discountPercentage) || 0);
 const formatPrice = (value: any) =>
   Number(value || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
+
+const currency = computed(() => String(pkg.value?.currency || 'USD').toUpperCase());
+const money = (value: any) => {
+  const symbol = currency.value === 'NGN' ? '₦' : currency.value === 'GBP' ? '£' : currency.value === 'EUR' ? '€' : '$';
+  return `${symbol}${formatPrice(value)}`;
+};
+
+const TIER_LABELS: Record<string, string> = {
+  single: 'Per person (single)',
+  sharing: 'Per person sharing (double)',
+  family3: 'Family of 3',
+  family4: 'Family of 4',
+  family5: 'Family of 5',
+  family6: 'Family of 6',
+  family8: 'Family of 8',
+};
+
+const tierRows = computed(() => {
+  const tiers = pkg.value?.priceTiers || {};
+  return Object.entries(TIER_LABELS)
+    .filter(([key]) => Number(tiers[key]) > 0)
+    .map(([key, label]) => ({ key, label, value: Number(tiers[key]) }));
+});
+
+const COMPOSITION_LABELS: Array<[string, string]> = [
+  ['flight', 'Flights'], ['hotel', 'Hotel'], ['visa', 'Visa'],
+  ['transfers', 'Transfers'], ['tours', 'Tours'], ['car', 'Car hire'],
+];
+
+const compositionLabels = computed(() => {
+  const composition = pkg.value?.composition || {};
+  return COMPOSITION_LABELS.filter(([key]) => composition[key]).map(([, label]) => label);
+});
 const formatDate = (value: string) =>
   new Date(value).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
@@ -121,11 +185,22 @@ onMounted(async () => {
 .price s { color: rgba(255, 255, 255, .6); font-size: 15px; }
 .price .per { font-size: 12px; color: rgba(255, 255, 255, .7); }
 .body { display: grid; grid-template-columns: 1.6fr .9fr; gap: 28px; margin-top: 32px; }
-h2 { font-size: 17px; margin: 0 0 10px; color: #0b1b33; }
+.body .main > h2:first-child { margin-top: 0; }
+h2 { font-size: 17px; margin: 28px 0 10px; color: #0b1b33; }
 .description { font-size: 15px; line-height: 1.8; color: #44546a; margin: 0 0 26px; }
 .inclusions { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .inclusions li { font-size: 14px; color: #334155; }
 .inclusions li::before { content: '✓'; color: #0f7b52; font-weight: 900; margin-right: 8px; }
+.exclusions { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.exclusions li { font-size: 14px; color: #64748b; }
+.exclusions li::before { content: '✕'; color: #b91c1c; font-weight: 900; margin-right: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.chip { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+.tiers { display: grid; gap: 8px; margin-bottom: 26px; }
+.tier { display: flex; justify-content: space-between; gap: 12px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; font-size: 14px; color: #334155; }
+.tier strong { color: #0b1b33; }
+.contact { margin-top: 14px; padding-top: 14px; border-top: 1px solid #eef0f4; display: grid; gap: 6px; }
+.contact a { font-size: 13px; font-weight: 700; color: #0f7b52; text-decoration: none; }
 .card { background: #fff; border: 1px solid #dbe2ea; border-radius: 14px; padding: 22px; align-self: start; position: sticky; top: 90px; }
 .card-title { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #8a97a8; margin: 0 0 14px; }
 .facts { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 10px; }
