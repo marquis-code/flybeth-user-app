@@ -64,7 +64,7 @@
                 <p class="text-sm text-black font-bold mb-1">Have questions about our terms?</p>
                 <p class="text-xs text-black">Our support team is here to help you 24/7.</p>
               </div>
-              <a href="mailto:support@flybeth.com" class="px-8 py-3 bg-brand-blue text-white rounded-xl text-xs font-bold  hover:bg-brand-blue/90 transition-all shadow-lg shadow-brand-blue/20">
+              <a :href="`mailto:${content('brand.email', 'support@flybeth.com')}`" class="px-8 py-3 bg-brand-blue text-white rounded-xl text-xs font-bold  hover:bg-brand-blue/90 transition-all shadow-lg shadow-brand-blue/20">
                 Contact support
               </a>
             </div>

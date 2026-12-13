@@ -9,12 +9,12 @@
       <div class="max-w-7xl mx-auto px-6 relative z-10">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
           <div>
-            <span class="inline-block mb-4 px-4 py-1.5 bg-brand-blue/5 rounded-full text-sm font-bold uppercase  text-brand-blue">Contact Support</span>
+            <span class="inline-block mb-4 px-4 py-1.5 bg-brand-blue/5 rounded-full text-sm font-bold uppercase  text-brand-blue">{{ content('contact.eyebrow', 'Contact Support') }}</span>
             <h1 class="text-5xl lg:text-7xl  text-black er leading-[1.05] mb-8">
-              We're here <br><span class="text-brand-blue italic">for you.</span>
+              {{ content('contact.heading', "We're here") }} <br><span class="text-brand-blue italic">{{ content('contact.headingAccent', 'for you.') }}</span>
             </h1>
             <p class="text-lg text-black font-medium max-w-xl leading-relaxed mb-12">
-              Have a question about a booking or want to partner with us? Reach out and our team of travel experts will assist you.
+              {{ content('contact.intro', 'Have a question about a booking or want to partner with us? Reach out and our team of travel experts will assist you.') }}
             </p>
             
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
@@ -23,14 +23,14 @@
                   <Mail class="h-6 w-6" />
                 </div>
                 <p class="text-sm font-bold uppercase  text-black mb-1">Email Support</p>
-                <p class="text-black ">hello@flybeth.com</p>
+                <a :href="`mailto:${content('contact.email', 'hello@flybeth.com')}`" class="text-black hover:text-brand-blue">{{ content('contact.email', 'hello@flybeth.com') }}</a>
               </div>
               <div class="p-8 rounded-3xl bg-white border border-gray-200 shadow-sm hover:shadow-xl transition-all duration-500 group">
                 <div class="h-12 w-12 rounded-2xl bg-white flex items-center justify-center text-black group-hover:bg-emerald-500 group-hover:text-white transition-all mb-6">
                   <Phone class="h-6 w-6" />
                 </div>
                 <p class="text-sm font-bold uppercase  text-black mb-1">Call Concierge</p>
-                <p class="text-black ">+1 (800) FLY-BETH</p>
+                <a :href="`tel:${content('contact.phoneHref', '+18003592384')}`" class="text-black hover:text-brand-blue">{{ content('contact.phone', '+1 (800) FLY-BETH') }}</a>
               </div>
             </div>
           </div>
@@ -99,29 +99,22 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-center md:text-left">
           <div class="p-8 rounded-3xl bg-white border border-gray-200">
             <h3 class="text-sm  text-black uppercase  mb-6 border-b border-gray-200 pb-4">Corporate Office</h3>
-            <p class="text-black font-bold leading-relaxed">
-              1500 S Dairy Ashford Road<br>
-              Suite 207 # 703<br>
-              Houston, TX 77077
-            </p>
+            <p class="text-black font-bold leading-relaxed whitespace-pre-line">{{ content('contact.address', '1500 S Dairy Ashford Road\nSuite 207 # 703\nHouston, TX 77077') }}</p>
           </div>
           <div class="p-8 rounded-3xl bg-white border border-gray-200">
             <h3 class="text-sm  text-black uppercase  mb-6 border-b border-gray-200 pb-4">Support Hours</h3>
-            <p class="text-black font-bold leading-relaxed">
-              Mon - Fri: 9:00 AM - 6:00 PM (GMT)<br>
-              Sat: 10:00 AM - 2:00 PM (GMT)
-            </p>
+            <p class="text-black font-bold leading-relaxed whitespace-pre-line">{{ content('contact.hours', 'Mon - Fri: 9:00 AM - 6:00 PM (GMT)\nSat: 10:00 AM - 2:00 PM (GMT)') }}</p>
           </div>
           <div class="p-8 rounded-3xl bg-white border border-gray-200">
             <h3 class="text-sm  text-black uppercase  mb-6 border-b border-gray-200 pb-4">Connect</h3>
             <div class="flex items-center justify-center md:justify-start gap-4">
-              <a href="#" class="h-10 w-10 flex items-center justify-center rounded-xl bg-white text-black hover:bg-brand-blue hover:text-white transition-all">
+              <a :href="content('social.instagram', 'https://instagram.com/flybeth')" target="_blank" rel="noopener" class="h-10 w-10 flex items-center justify-center rounded-xl bg-white text-black hover:bg-brand-blue hover:text-white transition-all">
                 <Instagram class="h-5 w-5" />
               </a>
-              <a href="#" class="h-10 w-10 flex items-center justify-center rounded-xl bg-white text-black hover:bg-brand-blue hover:text-white transition-all">
+              <a :href="content('social.x', 'https://x.com/flybeth')" target="_blank" rel="noopener" class="h-10 w-10 flex items-center justify-center rounded-xl bg-white text-black hover:bg-brand-blue hover:text-white transition-all">
                 <Twitter class="h-5 w-5" />
               </a>
-              <a href="#" class="h-10 w-10 flex items-center justify-center rounded-xl bg-white text-black hover:bg-brand-blue hover:text-white transition-all">
+              <a :href="content('social.linkedin', 'https://linkedin.com/company/flybeth')" target="_blank" rel="noopener" class="h-10 w-10 flex items-center justify-center rounded-xl bg-white text-black hover:bg-brand-blue hover:text-white transition-all">
                 <Linkedin class="h-5 w-5" />
               </a>
             </div>
@@ -133,6 +126,7 @@
 </template>
 
 <script setup lang="ts">
+const { content } = useSiteContent()
 import { ref, reactive, onMounted, onUnmounted } from 'vue'
 import { Mail, Phone, Send, Instagram, Twitter, Linkedin, ChevronDown, CheckIcon } from 'lucide-vue-next'
 import { useSupport } from '@/composables/modules/support/useSupport'

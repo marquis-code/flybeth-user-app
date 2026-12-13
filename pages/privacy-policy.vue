@@ -87,7 +87,7 @@
                 <p class="text-sm text-black font-bold mb-1">Questions about your privacy?</p>
                 <p class="text-xs text-black">Contact our data protection team for any queries.</p>
               </div>
-              <a href="mailto:privacy@flybeth.com" class="px-8 py-3 bg-brand-blue text-white rounded-xl text-xs font-bold  hover:bg-brand-blue/90 transition-all shadow-lg shadow-brand-blue/20">
+              <a :href="`mailto:${content('privacy.email', 'privacy@flybeth.com')}`" class="px-8 py-3 bg-brand-blue text-white rounded-xl text-xs font-bold  hover:bg-brand-blue/90 transition-all shadow-lg shadow-brand-blue/20">
                 Email Privacy Team
               </a>
             </div>
