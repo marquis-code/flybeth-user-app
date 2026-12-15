@@ -1,7 +1,5 @@
 <template>
   <div class="mb-12">
-    <h3 class="text-2xl font-bold text-black mb-6  ">Top hotel deals in {{ destinationName }}</h3>
-    
     <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
       <StaySkeleton v-for="i in 4" :key="i" />
     </div>
