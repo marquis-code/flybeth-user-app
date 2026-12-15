@@ -34,13 +34,13 @@
           </p>
         </div>
         <div class="relative z-20">
-          <SearchWidget theme="cheapoair" />
+          <SearchWidget theme="cheapoair" @update:tab="activeTab = $event" />
         </div>
       </div>
     </section>
 
-    <!-- ══════════════════════ LIVE DEALS (API) ══════════════════════ -->
-    <DealsRail origin="LOS" :limit="6" />
+    <!-- ══════════════════════ DEALS — follows the active search tab ══════════════════════ -->
+    <TypeDealsRail :type="activeDealType" :label="activeTab" :limit="6" />
 
     <!-- ══════════════════════ REWARDS (System config) ══════════════════════ -->
     <RewardsBanner />
@@ -254,12 +254,26 @@
 <script setup lang="ts">
 const { content } = useSiteContent()
 const heroImage = computed(() => content('hero.backgroundImage', ''))
+
+const activeTab = ref('Flights')
+
+const TAB_TO_TYPE: Record<string, string> = {
+  Flights: 'flight',
+  Hotels: 'hotel',
+  Transfers: 'transfer',
+  Activities: 'activity',
+  Cars: 'car',
+  Packages: 'package',
+  Cruises: 'cruise',
+}
+
+const activeDealType = computed(() => TAB_TO_TYPE[activeTab.value] || 'flight')
 // `TopHotelDeals` lives in components/stays/, so its auto-import name would be
 // `StaysTopHotelDeals` — import it explicitly to keep the short tag name.
 import TopHotelDeals from '~/components/stays/TopHotelDeals.vue'
 // `DealsRail` lives in components/home/, so its auto-import name would be
 // `HomeDealsRail` — import it explicitly to keep the short tag name.
-import DealsRail from '~/components/home/DealsRail.vue'
+import TypeDealsRail from '~/components/home/TypeDealsRail.vue'
 import PromoBanner from '~/components/home/PromoBanner.vue'
 import ReviewsSection from '~/components/home/ReviewsSection.vue'
 import RewardsBanner from '~/components/home/RewardsBanner.vue'

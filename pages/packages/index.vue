@@ -389,6 +389,7 @@ import { useFetchFeaturedPackages } from '~/composables/modules/packages/useFetc
 import { useSettings } from '@/composables/useSettings'
 import LocationPicker from '@/components/LocationPicker.vue'
 
+const route = useRoute()
 const { formatPrice } = useSettings()
 
 const { loading, packages, fetchAllPackages } = useFetchAllPackages()
@@ -562,7 +563,7 @@ const activeFilterCount = computed(() =>
 // ── Actions ───────────────────────────────────────────────────────────
 const handleSearch = () => {
   activeField.value = null
-  fetchAllPackages({ q: searchQuery.value.destination, duration: searchQuery.value.duration })
+  fetchAllPackages({ q: searchQuery.value.destination, duration: searchQuery.value.duration, ...(route.query.type ? { type: String(route.query.type) } : {}) })
 }
 
 const selectPackage = (pkg: any) => {
