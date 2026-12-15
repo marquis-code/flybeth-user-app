@@ -67,6 +67,7 @@
             <li v-if="pkg.destination"><span>Destination</span><strong>{{ pkg.destination }}</strong></li>
             <li v-if="pkg.duration"><span>Duration</span><strong>{{ pkg.duration }} nights</strong></li>
             <li v-if="pkg.validUntil"><span>Travel until</span><strong>{{ formatDate(pkg.validUntil) }}</strong></li>
+            <li><span>Provided by</span><strong>{{ sourceLabel }}</strong></li>
             <li v-if="pkg.bookingDeadline"><span>Book by</span><strong>{{ formatDate(pkg.bookingDeadline) }}</strong></li>
           </ul>
           <div v-if="pkg.contactPhone || pkg.contactEmail" class="contact">
@@ -92,6 +93,14 @@ const config = useRuntimeConfig();
 const pkg = ref<any>(null);
 const pending = ref(true);
 const error = ref('');
+
+const sourceLabel = computed(() => {
+  const source = String(pkg.value?.source || 'business');
+  if (source === 'duffel') return 'Duffel';
+  if (source === 'amadeus') return 'Amadeus';
+  if (source === 'partner') return 'Partner';
+  return 'Flybeth';
+});
 
 const discount = computed(() => Number(pkg.value?.discountPercentage) || 0);
 const formatPrice = (value: any) =>

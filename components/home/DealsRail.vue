@@ -146,7 +146,15 @@ const heading = computed(() => {
 });
 
 const caption = computed(() => props.caption || '');
+const providers = computed(() => {
+  const set = new Set<string>();
+  for (const d of deals.value as any[]) if (d?.provider) set.add(String(d.provider));
+  return [...set];
+});
 const lastFoundLabel = computed(() => {
+  if (providers.value.length) {
+    return `Live fares via ${providers.value.join(', ')}`;
+  }
   if (!lastFoundAt.value) return '';
   const d = new Date(lastFoundAt.value);
   if (Number.isNaN(d.getTime())) return '';
