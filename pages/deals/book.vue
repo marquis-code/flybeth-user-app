@@ -48,13 +48,27 @@
 
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="mb-1 block text-xs font-bold text-gray-700">Travellers</label>
-                <input v-model.number="form.travellers" type="number" min="1" max="40" class="w-full rounded-xl border border-gray-200 bg-gray-50/50 p-3 text-sm" />
+                <label class="mb-1 block text-xs font-bold text-gray-700">Adults</label>
+                <input v-model.number="form.adults" type="number" min="1" max="30" class="w-full rounded-xl border border-gray-200 bg-gray-50/50 p-3 text-sm" />
               </div>
               <div>
                 <label class="mb-1 block text-xs font-bold text-gray-700">Travel date</label>
                 <input v-model="form.travelDate" type="date" class="w-full rounded-xl border border-gray-200 bg-gray-50/50 p-3 text-sm" />
               </div>
+            </div>
+
+            <div v-if="!isFamilyTier">
+              <div class="mb-1 flex items-center justify-between">
+                <label class="text-xs font-bold text-gray-700">Children</label>
+                <button type="button" class="text-xs font-bold text-[#0450A0]" @click="addChild">+ Add child</button>
+              </div>
+              <div v-for="(child, idx) in form.children" :key="`child-${idx}`" class="mb-2 flex items-center gap-2">
+                <span class="text-xs text-gray-500">Child {{ idx + 1 }} age</span>
+                <input v-model.number="child.age" type="number" min="0" max="17" class="w-20 rounded-lg border border-gray-200 bg-gray-50/50 p-2 text-sm" />
+                <span class="flex-1 text-[11px] font-semibold text-[#0F7B52]">{{ childHint(child.age) }}</span>
+                <button type="button" class="text-gray-400 hover:text-red-600" @click="form.children.splice(idx, 1)">✕</button>
+              </div>
+              <p class="text-[11px] text-gray-400">Children get an age-based discount on per-person fares.</p>
             </div>
 
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -76,9 +90,15 @@
               <textarea v-model="form.notes" rows="2" class="w-full rounded-xl border border-gray-200 bg-gray-50/50 p-3 text-sm" />
             </div>
 
-            <div class="flex items-center justify-between rounded-xl bg-[#F4F7FB] px-4 py-3">
-              <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Estimated total</span>
-              <span class="text-lg font-black text-[#0B1B33]">{{ money(estimate) }}</span>
+            <div class="rounded-xl bg-[#F4F7FB] px-4 py-3">
+              <div v-for="(line, idx) in breakdown" :key="`line-${idx}`" class="flex items-center justify-between py-1 text-xs text-[#5F7185]">
+                <span>{{ line.label }}</span>
+                <span class="font-semibold text-[#0B1B33]">{{ money(line.amount) }}</span>
+              </div>
+              <div class="mt-1 flex items-center justify-between border-t border-[#DBE2EA] pt-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Estimated total</span>
+                <span class="text-lg font-black text-[#0B1B33]">{{ money(estimate) }}</span>
+              </div>
             </div>
 
             <button type="submit" :disabled="submitting" class="w-full rounded-xl bg-[#0450A0] px-4 py-3.5 text-sm font-bold text-white disabled:opacity-60">
@@ -136,15 +156,48 @@ const money = (value: any) =>
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
-const form = reactive({ tier: '', travellers: 1, travelDate: '', name: '', email: '', phone: '', notes: '' });
-
-const estimate = computed(() => {
-  const t = tiers.value.find((x) => x.key === form.tier);
-  if (!t) return 0;
-  const size = form.tier.startsWith('family') ? Number(form.tier.replace('family', '')) || 1 : 1;
-  const units = form.tier.startsWith('family') ? Math.ceil((form.travellers || 1) / size) : (form.travellers || 1);
-  return t.price * units;
+const form = reactive({
+  tier: '', adults: 1, children: [] as Array<{ age: number }>, travelDate: '',
+  name: '', email: '', phone: '', notes: '',
 });
+
+const addChild = () => form.children.push({ age: 8 });
+
+const bands = computed(() => Array.isArray(deal.value?.childPricing) ? deal.value.childPricing : []);
+const isFamilyTier = computed(() => form.tier.startsWith('family'));
+
+const bandFor = (age: number) => bands.value.find((b: any) => age >= b.minAge && age <= b.maxAge);
+const childHint = (age: number) => {
+  const band = bandFor(Number(age));
+  return band ? `${band.label}: ${band.percent}% of adult fare` : 'No age band: full adult fare';
+};
+
+const breakdown = computed(() => {
+  const t = tiers.value.find((x) => x.key === form.tier);
+  if (!t) return [] as Array<{ label: string; amount: number }>;
+  const people = (form.adults || 1) + form.children.length;
+
+  if (form.tier.startsWith('family')) {
+    const size = Number(form.tier.replace('family', '')) || 1;
+    const units = Math.ceil(people / size);
+    return [{ label: `${t.label} × ${units} package${units > 1 ? 's' : ''} (${people} people)`, amount: t.price * units }];
+  }
+
+  const lines: Array<{ label: string; amount: number }> = [
+    { label: `Adults × ${form.adults || 1}`, amount: t.price * (form.adults || 1) },
+  ];
+  form.children.forEach((child) => {
+    const band = bandFor(Number(child.age));
+    const percent = band ? Number(band.percent) : 100;
+    lines.push({
+      label: `${band?.label || 'Child'}, age ${child.age} (${percent}%)`,
+      amount: (t.price * percent) / 100,
+    });
+  });
+  return lines;
+});
+
+const estimate = computed(() => breakdown.value.reduce((sum, line) => sum + line.amount, 0));
 
 onMounted(async () => {
   try {
@@ -168,7 +221,8 @@ const submit = async () => {
     const res: any = await dealBookingsApi.create({
       dealId: deal.value._id,
       tier: form.tier,
-      travellers: form.travellers,
+      adults: form.adults,
+      children: form.children.map((c) => Number(c.age)),
       travelDate: form.travelDate || undefined,
       name: form.name,
       email: form.email,
