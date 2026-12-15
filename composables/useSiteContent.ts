@@ -12,7 +12,8 @@ export const useSiteContent = () => {
     if (Object.keys(state.value).length) return
     if (loading) return loading
 
-    const base = String(config.public.apiBase || 'https://api.flybeth.com/api/v1').replace(/\/+$/, '')
+    let base = String(config.public.apiBase || 'https://api.flybeth.com/api/v1').replace(/\/+$/, '')
+    if (!base.endsWith('/api/v1')) base = `${base}/api/v1`
 
     loading = (async () => {
       try {

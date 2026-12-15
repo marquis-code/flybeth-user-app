@@ -7,7 +7,8 @@ export default defineNuxtPlugin(async () => {
   if (Object.keys(state.value).length) return
 
   const config = useRuntimeConfig()
-  const base = String(config.public.apiBase || 'https://api.flybeth.com/api/v1').replace(/\/+$/, '')
+  let base = String(config.public.apiBase || 'https://api.flybeth.com/api/v1').replace(/\/+$/, '')
+  if (!base.endsWith('/api/v1')) base = `${base}/api/v1`
 
   try {
     const res: any = await $fetch(`${base}/site-content`)
