@@ -13,7 +13,7 @@
         <NuxtLink
           v-for="promo in items"
           :key="promo._id"
-          :to="promo.ctaLink || promo.link || '/deals'"
+          :to="promo.ctaLink || promo.link || '/packages'"
           class="group relative overflow-hidden rounded-xl bg-[#0B2A6B]"
         >
           <img v-if="promo.image" :src="promo.image" :alt="promo.title" class="h-56 w-full object-cover opacity-90 transition duration-500 group-hover:scale-105 sm:h-64" />
@@ -45,7 +45,7 @@ const copied = ref('');
 const heading = computed(() => content('promo.strip.title', 'More ways to save'));
 const caption = computed(() => content('promo.strip.caption', 'Travel deals, app offers and extra rewards.'));
 const ctaLabel = computed(() => content('promo.strip.cta', 'Explore all deals'));
-const ctaLink = computed(() => content('promo.strip.ctaLink', '/deals'));
+const ctaLink = computed(() => content('promo.strip.ctaLink', '/packages'));
 
 const copy = async (code: string) => {
   try {

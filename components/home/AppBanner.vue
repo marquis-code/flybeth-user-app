@@ -9,7 +9,7 @@
             <span v-if="promo.badge" class="rounded-lg bg-[#FFC52F] px-3 py-1.5 text-sm font-black text-[#0B1B33]">{{ promo.badge }}</span>
             <span v-if="promo.code" class="rounded-lg border border-white/30 px-3 py-1.5 text-sm font-bold text-white">Code: {{ promo.code }}</span>
           </div>
-          <NuxtLink v-if="promo.ctaLabel" :to="promo.ctaLink || '/deals'" class="mt-4 inline-flex rounded-full bg-[#2D6BFF] px-6 py-2.5 text-[13px] font-bold text-white">
+          <NuxtLink v-if="promo.ctaLabel" :to="promo.ctaLink || '/packages'" class="mt-4 inline-flex rounded-full bg-[#2D6BFF] px-6 py-2.5 text-[13px] font-bold text-white">
             {{ promo.ctaLabel }}
           </NuxtLink>
         </div>
