@@ -110,9 +110,11 @@ const HEADINGS: Record<string, string> = {
   cruise: 'Cruise deals',
 };
 
-const heading = computed(() => HEADINGS[props.type] || `${props.label} deals`);
+const { content } = useSiteContent();
 
-const caption = computed(() => 'Curated by Flybeth — booked with a real human on call 24/7.');
+const heading = computed(() => content(`deals.${props.type}.title`, HEADINGS[props.type] || `${props.label} deals`));
+
+const caption = computed(() => content(`deals.${props.type}.caption`, 'Curated by Flybeth — booked with a real human on call 24/7.'));
 
 const symbol = (currency: string) =>
   currency === 'NGN' ? '₦' : currency === 'GBP' ? '£' : currency === 'EUR' ? '€' : '$';
