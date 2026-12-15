@@ -74,7 +74,8 @@
             <a v-if="pkg.contactPhone" :href="`tel:${pkg.contactPhone}`">{{ pkg.contactPhone }}</a>
             <a v-if="pkg.contactEmail" :href="`mailto:${pkg.contactEmail}`">{{ pkg.contactEmail }}</a>
           </div>
-          <NuxtLink to="/packages" class="btn">Browse all packages</NuxtLink>
+          <NuxtLink :to="{ path: '/deals/book', query: { id: pkg._id } }" class="btn">Book this deal</NuxtLink>
+          <NuxtLink to="/packages" class="link">Browse all packages</NuxtLink>
           <NuxtLink to="/contact" class="link">Ask a travel expert →</NuxtLink>
         </aside>
       </div>

@@ -42,6 +42,9 @@
     <!-- ══════════════════════ DEALS — follows the active search tab ══════════════════════ -->
     <TypeDealsRail :type="activeDealType" :label="activeTab" :limit="6" />
 
+    <!-- ══════════════════════ PROMO STRIP (admin Promotions) ══════════════════════ -->
+    <PromoStrip />
+
     <!-- ══════════════════════ REWARDS (System config) ══════════════════════ -->
     <RewardsBanner />
 
@@ -181,6 +184,7 @@
     </section>
 
     <!-- ══════════════════════ NEAR YOU (geolocation + API) ══════════════════════ -->
+    <AppBanner />
     <NearYouRail />
 
     <!-- ══════════════════════ REVIEWS (API) ══════════════════════ -->
@@ -274,6 +278,8 @@ import TopHotelDeals from '~/components/stays/TopHotelDeals.vue'
 // `DealsRail` lives in components/home/, so its auto-import name would be
 // `HomeDealsRail` — import it explicitly to keep the short tag name.
 import TypeDealsRail from '~/components/home/TypeDealsRail.vue'
+import PromoStrip from '~/components/home/PromoStrip.vue'
+import AppBanner from '~/components/home/AppBanner.vue'
 import PromoBanner from '~/components/home/PromoBanner.vue'
 import ReviewsSection from '~/components/home/ReviewsSection.vue'
 import RewardsBanner from '~/components/home/RewardsBanner.vue'
