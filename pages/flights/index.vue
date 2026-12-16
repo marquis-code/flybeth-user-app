@@ -1670,8 +1670,9 @@ const selectFlight = async (flight: any) => {
   
   try {
     // In a real flow, we might call an API here to re-validate the fare.
-    // For now we simulate the delay to show the nice Alternative Airlines loading state.
-    await new Promise(resolve => setTimeout(resolve, 3000))
+    // Simulated fare re-validation. Long enough for the promo carousel inside the
+    // availability modal to rotate and be readable (2 slides).
+    await new Promise(resolve => setTimeout(resolve, 4200))
     
     sessionStorage.setItem('selectedFlight', JSON.stringify(flight))
     const provider = flight.provider || 'duffel'
