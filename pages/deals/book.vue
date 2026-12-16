@@ -190,7 +190,7 @@
                 <button type="button" :disabled="submitting" class="w-full rounded-xl bg-[#0450A0] px-4 py-3.5 text-sm font-bold text-white disabled:opacity-60" @click="submit">
                   {{ submitting ? 'Please wait…' : 'Continue to payment' }}
                 </button>
-                <p class="text-center text-[11px] text-gray-400">You will be redirected to Paystack to complete payment securely.</p>
+                <p class="text-center text-[11px] text-gray-400">You will be redirected to our secure payment page to complete payment.</p>
               </div>
 
               <!-- Navigation -->
