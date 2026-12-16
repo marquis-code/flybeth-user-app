@@ -262,7 +262,7 @@
                     </div>
 
                     <!-- PayPal -->
-                    <div v-if="!isNgn">
+                    <div v-if="!isNgn && paypalAvailable">
                       <label class="flex cursor-pointer items-center justify-between gap-3 p-3.5">
                         <span class="flex items-center gap-3">
                           <input v-model="paymentMethod" type="radio" name="paymentMethod" value="paypal" class="h-4 w-4" />
@@ -551,6 +551,7 @@ let googlePayButton: any = null;
 const cardComplete = ref(false);
 const cardError = ref('');
 const googlePayAvailable = ref(false);
+const paypalAvailable = computed(() => payConfig.value?.paypalAvailable !== false);
 
 const loadStripeJs = () =>
   new Promise<any>((resolve, reject) => {
@@ -943,6 +944,10 @@ watch(paymentMethod, async (method) => {
   await nextTick();
   if (method === 'card') { await initStripe(); await mountCard(); }
   if (method === 'googlepay') { await initStripe(); await setupGooglePay(); }
+});
+
+watch(paypalAvailable, (ok) => {
+  if (!ok && paymentMethod.value === 'paypal') paymentMethod.value = 'card';
 });
 
 watch(estimate, (value) => {
