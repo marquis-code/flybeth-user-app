@@ -1,6 +1,6 @@
 <template>
   <div class="pkg-page">
-    <p v-if="pending" class="state">Loading package…</p>
+    <p v-if="pending || redirecting" class="state">Loading{{ redirecting ? ' flights' : ' package' }}…</p>
     <p v-else-if="error" class="state">{{ error }}</p>
 
     <template v-else-if="pkg">
@@ -94,6 +94,7 @@ const config = useRuntimeConfig();
 const pkg = ref<any>(null);
 const pending = ref(true);
 const error = ref('');
+const redirecting = ref(false);
 
 const { formatFrom } = useCurrencyConvert()
 
@@ -143,10 +144,55 @@ const formatDate = (value: string) =>
 
 const apiBase = String(config.public.apiBase || '').replace(/\/+$/, '');
 
+/** Turn a configured origin/destination label into an IATA code. */
+const resolveAirportCode = async (text: string): Promise<string> => {
+  const raw = String(text || '').trim();
+  const bracketed = raw.match(/\(([A-Za-z]{3})\)/);
+  if (bracketed) return bracketed[1].toUpperCase();
+  if (/^[A-Za-z]{3}$/.test(raw)) return raw.toUpperCase();
+  try {
+    const res: any = await $fetch(`${apiBase}/airports/search`, { params: { q: raw.replace(/\(.*\)/, '').trim() } });
+    const list = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
+    if (list[0]?.code) return String(list[0].code).toUpperCase();
+  } catch {}
+  return '';
+};
+
 onMounted(async () => {
   try {
     const res: any = await $fetch(`${apiBase}/packages/${route.params.id}`);
-    pkg.value = res?.data ?? res;
+    const deal = res?.data ?? res;
+
+    // Flight deals open the live flight-results flow (same page as a flight
+    // search), with the curated deal highlighted above the supplier results.
+    if (deal?.dealType === 'flight') {
+      redirecting.value = true;
+      const origin = (await resolveAirportCode(deal.departureCity || 'Lagos')) || 'LOS';
+      const destination = await resolveAirportCode(deal.destination || '');
+      const day = 86400000;
+      const minDate = new Date(Date.now() + 14 * day);
+      let departure = deal.validFrom ? new Date(deal.validFrom) : minDate;
+      if (Number.isNaN(departure.getTime()) || departure < minDate) departure = minDate;
+      const until = deal.validUntil ? new Date(deal.validUntil) : null;
+      if (until && departure > until) departure = minDate;
+      const nights = Number(deal.duration) || 0;
+      const query: Record<string, string> = {
+        origin,
+        departureDate: departure.toISOString().slice(0, 10),
+        adults: '1',
+        cabinClass: 'economy',
+        type: nights > 0 ? 'roundtrip' : 'oneway',
+        deal: String(deal._id || route.params.id),
+      };
+      if (destination) query.destination = destination;
+      if (nights > 0) {
+        query.returnDate = new Date(departure.getTime() + nights * day).toISOString().slice(0, 10);
+      }
+      await navigateTo({ path: '/flights', query }, { replace: true });
+      return;
+    }
+
+    pkg.value = deal;
 
     const image = pkg.value?.images?.[0] || 'https://flybeth.com/og-package.jpg';
     const title = `${pkg.value.name}${discount.value ? ` — ${discount.value}% off` : ''} | Flybeth`;

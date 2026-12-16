@@ -71,6 +71,23 @@
 
 
 
+      <!-- Curated deal banner (arrived from a Flybeth flight deal) -->
+      <div v-if="featuredDeal" class="mb-4 flex flex-wrap items-center gap-4 rounded-2xl border border-[#DBE2EA] bg-white p-4 shadow-sm">
+        <img v-if="featuredDeal.images?.[0]" :src="featuredDeal.images[0]" :alt="featuredDeal.name" class="h-24 w-36 shrink-0 rounded-xl object-cover" />
+        <div class="min-w-0 flex-1">
+          <span class="inline-flex items-center gap-1 rounded-full bg-[#E8EEFF] px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.12em] text-[#0450A0]">✈ Flybeth curated</span>
+          <p class="mt-1.5 text-base font-black text-[#0B1B33]">{{ featuredDeal.name }}</p>
+          <p class="mt-0.5 text-xs text-[#5F7185]">
+            {{ featuredDeal.destination }}<span v-if="featuredDeal.duration"> · {{ featuredDeal.duration }} nights</span><span v-if="featuredDeal.stars"> · {{ featuredDeal.stars }}-star</span>
+            · from <strong class="text-[#0B1B33]">{{ formatFrom(featuredDeal.fromPrice || featuredDeal.totalPrice, featuredDeal.currency) }}</strong>
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <NuxtLink :to="`/deals/book?id=${featuredDeal._id}`" class="rounded-xl bg-[#0450A0] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#033e80]">Book this deal</NuxtLink>
+          <button type="button" class="rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-bold text-gray-500 transition hover:text-gray-800" @click="dismissFeaturedDeal">Dismiss</button>
+        </div>
+      </div>
+
       <!-- Body grid -->
       <div class="fp-body">
 
@@ -710,6 +727,7 @@ import { useSearchFlights } from '@/composables/modules/flights/useSearchFlights
 import { useFetchPopularFlights } from '@/composables/modules/flights/useFetchPopularFlights'
 import { useTripPurpose } from '@/composables/modules/flights/useTripPurpose'
 import { flightsApi } from '@/api_factory/modules/flights'
+import { packagesApi } from '@/api_factory/modules/packages'
 import FlightGroup from '@/components/FlightGroup.vue'
 import FlightAdCarousel from '@/components/FlightAdCarousel.vue'
 import AvailabilityCheckModal from '@/components/AvailabilityCheckModal.vue'
@@ -726,6 +744,8 @@ const { popularFlights, fetchPopularFlights } = useFetchPopularFlights()
 const { loading: purposeLoading, prediction, predictTripPurpose } = useTripPurpose()
 const { setCurrency, formatPrice } = useSettings()
 const { detectNearestAirports } = useAmadeusLocations()
+const { formatFrom } = useCurrencyConvert()
+const featuredDeal = ref<any>(null)
 const { showToast } = useCustomToast()
 
 // Top-level router and route
@@ -1683,6 +1703,16 @@ function lookupCity(code: string) {
   return ap ? `${ap.city} (${ap.code})` : code
 }
 
+const fetchFeaturedDeal = async () => {
+  const id = route.query.deal
+  if (!id) { featuredDeal.value = null; return }
+  try {
+    const res: any = await packagesApi.getById(String(id))
+    featuredDeal.value = res?.data?.data ?? res?.data ?? null
+  } catch { featuredDeal.value = null }
+}
+const dismissFeaturedDeal = () => { featuredDeal.value = null }
+
 onMounted(async () => {
   // IMPORTANT: register the window listener and its cleanup synchronously,
   // BEFORE any `await`. Vue can only associate lifecycle hooks with the active
@@ -1714,6 +1744,8 @@ onMounted(async () => {
   onBeforeUnmount(() => {
     window.removeEventListener('flybeth:flight-search', handleFlightSearchEvent)
   })
+
+  fetchFeaturedDeal()
 
   // Aggressively load parameters from URL first to prevent blank states
   loadFromQuery(route)
@@ -1778,6 +1810,7 @@ onMounted(async () => {
   fetchPopularFlights()
 
   // React to SearchWidget updating the route query
+  watch(() => route.query.deal, () => { fetchFeaturedDeal() })
   watch(() => route.query, (newQuery, oldQuery) => {
     if (!newQuery || !oldQuery) return
     // Check if the query actually changed in a meaningful way
