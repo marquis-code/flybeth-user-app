@@ -186,6 +186,7 @@ export const useMapboxGeolocation = () => {
     loading,
     error,
     detectUserLocation,
+    detectViaIP,
     reverseGeocode
   }
 }

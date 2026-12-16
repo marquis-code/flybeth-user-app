@@ -60,6 +60,9 @@ export const flightsApi = {
     getDuffelAirports(params: any) {
         return GATEWAY_ENDPOINT.get("/integrations/duffel/airports", { params });
     },
+    getAirportByCode(code: string) {
+        return GATEWAY_ENDPOINT.get(`/airports/${code}`);
+    },
     getDuffelAirport(id: string) {
         return GATEWAY_ENDPOINT.get(`/integrations/duffel/airports/${id}`);
     },

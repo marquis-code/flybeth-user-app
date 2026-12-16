@@ -7,6 +7,7 @@
       <div class="hero" :style="pkg.images?.[0] ? { backgroundImage: `url(${pkg.images[0]})` } : {}">
         <div class="hero-shade" />
         <div class="hero-inner">
+          <span v-if="pkg.dealType === 'flight'" class="badge badge-curated">✈ Flybeth curated</span>
           <span v-if="discount" class="badge">{{ discount }}% off</span>
           <h1>{{ pkg.name }}</h1>
           <p class="meta">
@@ -219,4 +220,6 @@ h2 { font-size: 17px; margin: 28px 0 10px; color: #0b1b33; }
 .btn { display: block; text-align: center; background: #0f7b52; color: #fff; font-weight: 800; font-size: 14px; padding: 13px; border-radius: 9px; text-decoration: none; }
 .link { display: block; text-align: center; margin-top: 12px; font-size: 13px; font-weight: 700; color: #0f7b52; text-decoration: none; }
 @media (max-width: 860px) { .body { grid-template-columns: 1fr; } .card { position: static; } }
+
+.badge-curated { background: #e8eeff; color: #0450a0; margin-right: 8px; }
 </style>

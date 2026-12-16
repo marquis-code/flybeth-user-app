@@ -563,6 +563,7 @@ const activeCruiseField   = ref<string | null>(null)
 const isMobile            = ref(false)
 const widgetRef           = ref<HTMLElement | null>(null)
 const { detectNearestAirports } = useAmadeusLocations()
+const { origin: defaultOrigin, resolveOrigin } = useDefaultOrigin()
 
 const checkMobile = () => {
   if (typeof window !== 'undefined') isMobile.value = window.innerWidth < 1024
@@ -720,6 +721,21 @@ const cruiseLines = [
 // ─── Recent Searches (Restore) ──────────────────────────────
 const recentSearches = ref<any[]>([])
 
+const applyDefaultOriginIfEmpty = () => {
+  if (flightSearchState.origin) return
+  resolveOrigin().then((home) => {
+    if (flightSearchState.origin) return
+    flightSearchState.origin = home.code
+    if (multiFlightLegs.value?.[0] && !multiFlightLegs.value[0].origin) {
+      multiFlightLegs.value[0].origin = home.code
+    }
+    if (!packageSearchState.destination) {
+      // Packages also depart from the visitor's home city unless they picked one.
+      packageSearchState.origin = packageSearchState.origin || home.code
+    }
+  })
+}
+
 const applyRecentSearch = (s: any) => {
   if (s.origin) flightSearchState.origin = s.origin
   if (s.destination) flightSearchState.destination = s.destination
@@ -743,7 +759,7 @@ const fetchRecentSearches = async () => {
     recentSearches.value = Array.isArray(rawData) ? rawData : []
     
     // Auto-prefill if empty
-    if (recentSearches.value.length > 0 && !flightSearchState.origin && !flightSearchState.destination) {
+    if (recentSearches.value.length > 0 && !flightSearchState.destination && (!flightSearchState.origin || flightSearchState.origin === defaultOrigin.value.code)) {
        applyRecentSearch(recentSearches.value[0])
     }
   } catch (err) {
@@ -991,12 +1007,14 @@ onMounted(() => {
       try { 
         recentSearches.value = JSON.parse(local).slice(0, 5)
         // Auto-prefill for guest if not already prefilled by route
-        if (recentSearches.value.length > 0 && !flightSearchState.origin && !flightSearchState.destination) {
+        if (recentSearches.value.length > 0 && !flightSearchState.destination && (!flightSearchState.origin || flightSearchState.origin === defaultOrigin.value.code)) {
            applyRecentSearch(recentSearches.value[0])
         }
       } catch(e) {}
     }
   }
+
+  applyDefaultOriginIfEmpty()
 
   window.addEventListener('resize', checkMobile)
   window.addEventListener('scroll', updateDropdownPositions, true)

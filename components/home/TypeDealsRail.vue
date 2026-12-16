@@ -1,6 +1,5 @@
 <template>
-  <DealsRail v-if="showLiveFlights" origin="LOS" :limit="limit" />
-  <section v-else class="mx-auto max-w-7xl px-5 py-14">
+  <section v-if="showCurated" class="mx-auto max-w-7xl px-5 py-14">
     <div class="flex flex-wrap items-end justify-between gap-3">
       <div>
         <h2 class="text-2xl font-black tracking-tight text-[#0B1B33] sm:text-[26px]">
@@ -43,6 +42,9 @@
           <span v-if="deal.discountPercentage > 0" class="absolute left-2 top-2 rounded bg-[#EB4405] px-2 py-0.5 text-[10px] font-bold text-white">
             {{ deal.discountPercentage }}% off
           </span>
+          <span v-if="isFlight" class="absolute right-2 top-2 rounded-full bg-white/95 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.12em] text-[#0450A0] shadow-sm">
+            Flybeth curated
+          </span>
         </div>
         <div class="p-4">
           <p class="text-[10px] font-bold uppercase tracking-wider text-[#8A97A8]">{{ deal.destination || typeNoun }}</p>
@@ -58,14 +60,17 @@
       </NuxtLink>
     </div>
 
-    <p v-else class="mt-6 rounded-lg border border-dashed border-[#DBE2EA] bg-[#F4F7FB] px-5 py-8 text-center text-sm text-[#5F7185]">
+    <p v-if="!deals.length && !isFlight" class="mt-6 rounded-lg border border-dashed border-[#DBE2EA] bg-[#F4F7FB] px-5 py-8 text-center text-sm text-[#5F7185]">
       No {{ noun }} deals are published right now — check back soon.
     </p>
   </section>
+
+  <!-- Flight tab: live supplier fares shown on the landing page as well -->
+  <DealsRail v-if="isFlight" :origin="originCode" :limit="limit" :title="liveTitle" />
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { packagesApi } from '@/api_factory/modules/packages';
 // DealsRail lives in components/home/
 import DealsRail from '~/components/home/DealsRail.vue';
@@ -83,8 +88,14 @@ const loading = ref(true);
 
 const limit = computed(() => props.limit || 8);
 
-// Flights keep the live-fare rail when no curated flight deals exist
-const showLiveFlights = computed(() => props.type === 'flight' && !loading.value && !deals.value.length);
+const isFlight = computed(() => props.type === 'flight');
+// Curated rails render when they have content; flights always also show live fares.
+const showCurated = computed(() => !isFlight.value || loading.value || deals.value.length > 0);
+
+const { originCode, originCity, resolveOrigin } = useDefaultOrigin();
+const liveTitle = computed(() => `Live fares from ${originCity.value}`);
+
+onMounted(() => { resolveOrigin(); });
 
 const NOUNS: Record<string, string> = {
   flight: 'flight',

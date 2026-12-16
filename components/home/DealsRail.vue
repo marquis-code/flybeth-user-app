@@ -74,7 +74,7 @@
                 {{ deal.city || deal.destination }}
               </h3>
               <p class="shrink-0 text-[16px] font-black text-[#0D1DAD]">
-                {{ formatPrice(deal.price) }}<sup class="text-[9px]">*</sup>
+                {{ formatFrom(deal.price, deal.currency || 'USD') }}<sup class="text-[9px]">*</sup>
               </p>
             </div>
             <p class="mt-0.5 text-[12px] font-semibold text-[#5F7185]">{{ deal.airline }}</p>
@@ -90,7 +90,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useFeaturedDeals, type FeaturedDeal } from '@/composables/modules/flights/useFeaturedDeals';
 import { useSettings } from '@/composables/useSettings';
 
@@ -104,6 +104,7 @@ const props = defineProps<{
 }>();
 
 const { formatPrice } = useSettings();
+const { formatFrom } = useCurrencyConvert();
 const { deals, loading, error, lastFoundAt, fetchFeaturedDeals } = useFeaturedDeals();
 
 const origin = computed(() => (props.origin || 'LOS').toUpperCase());
@@ -196,4 +197,9 @@ const selectTab = (value: 'round-trip' | 'one-way') => {
 };
 
 onMounted(() => fetchFeaturedDeals(origin.value, tab.value, limit.value));
+
+// The visitor's home airport resolves (or changes) after mount — re-query then.
+watch(origin, (value, previous) => {
+  if (value && value !== previous) fetchFeaturedDeals(value, tab.value, limit.value);
+});
 </script>

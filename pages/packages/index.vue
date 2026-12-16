@@ -310,6 +310,7 @@
                 <div class="pk-card-badges">
                   <span v-if="pkg.featured" class="pk-badge-tag pk-badge-tag--feat">✦ Featured</span>
                   <span v-if="pkg.discount" class="pk-badge-tag pk-badge-tag--disc">{{ pkg.discount }}% off</span>
+                  <span v-if="pkg.dealType === 'flight'" class="pk-badge-tag pk-badge-tag--curated">✈ Flybeth curated</span>
                 </div>
                 <!-- Star rating -->
                 <div v-if="pkg.stars" class="pk-card-stars">
@@ -993,6 +994,7 @@ onMounted(() => {
 .pk-badge-tag { font-size: 9px; font-weight: 700; letter-spacing: 0.06em; padding: 3px 7px; border-radius: 4px; }
 .pk-badge-tag--feat { background: #1d7a4f; color: #fff; }
 .pk-badge-tag--disc { background: #fff3e0; color: #c06010; }
+.pk-badge-tag--curated { background: #e8eeff; color: #0450a0; }
 
 .pk-card-stars { position: absolute; bottom: 10px; right: 10px; color: #f59e0b; font-size: 10px; background: rgba(0,0,0,0.45); padding: 2px 7px; border-radius: 4px; letter-spacing: 1px; }
 

@@ -417,7 +417,23 @@ watch(() => props.modelValue, (val) => {
     
     // Fetch full name dynamically if it's a 3-letter IATA code
     if (val.length === 3) {
-      flightsApi.getDuffelAirport(`arp_${val.toLowerCase()}_`).then(res => {
+      // Prefer our airport reference data (reliable), fall back to Duffel.
+      flightsApi.getAirportByCode(val).then(async (res) => {
+        const data = res.data?.data || res.data
+        if (data && (data.city || data.name)) {
+          const name = data.city || data.name
+          const sub = data.name && data.name !== name ? data.name : ''
+          locationCache.set(val, { name, sub })
+          if (props.modelValue === val) {
+            selectedLocationName.value = name
+            selectedLocationSub.value = sub
+          }
+          return true
+        }
+        return false
+      }).catch(() => false).then((resolved) => {
+        if (resolved) return
+        return flightsApi.getDuffelAirport(`arp_${val.toLowerCase()}_`).then(res => {
         const data = res.data?.data || res.data
         if (data && (data.iata_code || data.iataCode)) {
           const name = data.city_name || data.cityName || data.name || val
@@ -435,7 +451,7 @@ watch(() => props.modelValue, (val) => {
         }
       }).catch(e => {
         console.warn('[LocationPicker] Failed to resolve initial IATA code', e)
-      })
+      }) })
     }
   }
 }, { immediate: true })
