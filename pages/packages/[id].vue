@@ -7,7 +7,7 @@
       <div class="hero" :style="pkg.images?.[0] ? { backgroundImage: `url(${pkg.images[0]})` } : {}">
         <div class="hero-shade" />
         <div class="hero-inner">
-          <span v-if="pkg.dealType === 'flight'" class="badge badge-curated">✈ Flybeth curated</span>
+          <span v-if="pkg.dealType === 'flight' && (!pkg.source || pkg.source === 'business')" class="badge badge-curated">✈ Flybeth curated</span>
           <span v-if="discount" class="badge">{{ discount }}% off</span>
           <h1>{{ pkg.name }}</h1>
           <p class="meta">

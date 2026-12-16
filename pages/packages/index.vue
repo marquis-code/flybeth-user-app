@@ -310,7 +310,7 @@
                 <div class="pk-card-badges">
                   <span v-if="pkg.featured" class="pk-badge-tag pk-badge-tag--feat">✦ Featured</span>
                   <span v-if="pkg.discount" class="pk-badge-tag pk-badge-tag--disc">{{ pkg.discount }}% off</span>
-                  <span v-if="pkg.dealType === 'flight'" class="pk-badge-tag pk-badge-tag--curated">✈ Flybeth curated</span>
+                  <span v-if="pkg.dealType === 'flight' && (!pkg.source || pkg.source === 'business')" class="pk-badge-tag pk-badge-tag--curated">✈ Flybeth curated</span>
                 </div>
                 <!-- Star rating -->
                 <div v-if="pkg.stars" class="pk-card-stars">

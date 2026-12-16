@@ -42,7 +42,7 @@
           <span v-if="deal.discountPercentage > 0" class="absolute left-2 top-2 rounded bg-[#EB4405] px-2 py-0.5 text-[10px] font-bold text-white">
             {{ deal.discountPercentage }}% off
           </span>
-          <span v-if="isFlight" class="absolute right-2 top-2 rounded-full bg-white/95 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.12em] text-[#0450A0] shadow-sm">
+          <span v-if="isCuratedFlight(deal)" class="absolute right-2 top-2 rounded-full bg-white/95 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.12em] text-[#0450A0] shadow-sm">
             Flybeth curated
           </span>
         </div>
@@ -89,6 +89,9 @@ const loading = ref(true);
 const limit = computed(() => props.limit || 8);
 
 const isFlight = computed(() => props.type === 'flight');
+/** Only Flybeth's own (curated) flight deals get the curated tag. */
+const isCuratedFlight = (deal: any) =>
+  props.type === 'flight' && deal?.dealType === 'flight' && (!deal?.source || deal.source === 'business');
 // Curated rails render when they have content; flights always also show live fares.
 const showCurated = computed(() => !isFlight.value || loading.value || deals.value.length > 0);
 
