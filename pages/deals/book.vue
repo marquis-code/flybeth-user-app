@@ -216,22 +216,103 @@
               <!-- ── Step: Payment ────────────────────────────────── -->
               <div v-else class="space-y-5">
                 <div>
-                  <h2 class="text-lg font-black text-[#0B1B33]">Payment</h2>
-                  <p class="mt-0.5 text-xs text-[#5F7185]">Secure encrypted payment — {{
-                    payCurrencyCode === 'NGN' ? 'Paystack' : 'Stripe'
-                  }} will open a secure checkout.</p>
+                  <h2 class="text-lg font-black text-[#0B1B33]">Payment options</h2>
+                  <p class="mt-0.5 text-xs text-[#5F7185]">Choose how you would like to pay. Your information is encrypted and secure.</p>
+                </div>
+
+                <div class="overflow-hidden rounded-xl border border-[#E4E9F1]">
+                  <p class="border-b border-[#EEF0F4] px-3.5 py-3 text-[11px] font-bold uppercase tracking-wider text-gray-500">Payment options</p>
+                  <div class="divide-y divide-[#EEF0F4]">
+                    <!-- Card -->
+                    <div>
+                      <label class="flex cursor-pointer items-center justify-between gap-3 p-3.5">
+                        <span class="flex items-center gap-3">
+                          <input v-model="paymentMethod" type="radio" name="paymentMethod" value="card" class="h-4 w-4" />
+                          <span class="text-sm font-bold text-[#0B1B33]">Credit / Debit Card</span>
+                        </span>
+                        <span class="flex items-center gap-1.5 text-[9px] font-bold text-gray-400">
+                          <span class="rounded border border-gray-200 px-1.5 py-0.5">VISA</span>
+                          <span class="rounded border border-gray-200 px-1.5 py-0.5">Mastercard</span>
+                          <span class="rounded border border-gray-200 px-1.5 py-0.5">Verve</span>
+                        </span>
+                      </label>
+                      <div v-show="paymentMethod === 'card'" class="border-t border-[#EEF0F4] bg-gray-50/50 p-3.5">
+                        <p v-if="isNgn" class="text-xs text-[#5F7185]">You'll complete payment securely on Paystack — card, bank transfer or USSD.</p>
+                        <template v-else>
+                          <div id="deal-card-element" class="rounded-lg border border-gray-200 bg-white p-3"></div>
+                          <p v-if="cardError" class="mt-1.5 text-[11px] font-semibold text-red-600">{{ cardError }}</p>
+                          <p v-else class="mt-1.5 text-[10px] text-gray-400">Secured by Stripe — 3D Secure handled automatically.</p>
+                        </template>
+                      </div>
+                    </div>
+
+                    <!-- Google Pay -->
+                    <div v-if="!isNgn">
+                      <label class="flex cursor-pointer items-center justify-between gap-3 p-3.5">
+                        <span class="flex items-center gap-3">
+                          <input v-model="paymentMethod" type="radio" name="paymentMethod" value="googlepay" class="h-4 w-4" />
+                          <span class="text-sm font-bold text-[#0B1B33]">Google Pay</span>
+                        </span>
+                        <span class="rounded border border-gray-200 px-1.5 py-0.5 text-[9px] font-bold text-gray-500">G Pay</span>
+                      </label>
+                      <div v-show="paymentMethod === 'googlepay'" class="border-t border-[#EEF0F4] bg-gray-50/50 p-3.5">
+                        <div id="deal-googlepay-button" class="min-h-[44px] max-w-xs"></div>
+                        <p v-if="!googlePayAvailable" class="text-[11px] text-[#5F7185]">Google Pay isn't available in this browser — use the card form instead.</p>
+                      </div>
+                    </div>
+
+                    <!-- PayPal -->
+                    <div v-if="!isNgn">
+                      <label class="flex cursor-pointer items-center justify-between gap-3 p-3.5">
+                        <span class="flex items-center gap-3">
+                          <input v-model="paymentMethod" type="radio" name="paymentMethod" value="paypal" class="h-4 w-4" />
+                          <span class="text-sm font-bold text-[#0B1B33]">PayPal</span>
+                        </span>
+                        <span class="text-[11px] font-black italic tracking-tight text-[#003087]">Pay<span class="text-[#009cde]">Pal</span></span>
+                      </label>
+                      <div v-show="paymentMethod === 'paypal'" class="border-t border-[#EEF0F4] bg-gray-50/50 p-3.5">
+                        <p class="text-xs text-[#5F7185]">You'll be redirected to PayPal to approve the payment, then returned to confirm your booking.</p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 <div class="rounded-xl border border-[#E4E9F1] p-3.5">
-                  <p class="mb-3 text-[11px] font-bold uppercase tracking-wider text-gray-500">Contact information</p>
+                  <p class="mb-3 text-[11px] font-bold uppercase tracking-wider text-gray-500">Billing &amp; contact information</p>
                   <div class="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-gray-500">Country *</label>
+                      <select v-model="billing.country" class="w-full rounded-lg border border-gray-200 bg-gray-50/50 p-2.5 text-sm">
+                        <option v-for="c in countryList" :key="c" :value="c">{{ c }}</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-gray-500">Address *</label>
+                      <input v-model="billing.address" placeholder="Street address" class="w-full rounded-lg border border-gray-200 bg-gray-50/50 p-2.5 text-sm" />
+                    </div>
+                    <div>
+                      <label class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-gray-500">City *</label>
+                      <input v-model="billing.city" placeholder="City" class="w-full rounded-lg border border-gray-200 bg-gray-50/50 p-2.5 text-sm" />
+                    </div>
+                    <div>
+                      <label class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-gray-500">State / Region</label>
+                      <input v-model="billing.state" placeholder="State" class="w-full rounded-lg border border-gray-200 bg-gray-50/50 p-2.5 text-sm" />
+                    </div>
+                    <div>
+                      <label class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-gray-500">ZIP / Postal code</label>
+                      <input v-model="billing.zip" placeholder="Postal code" class="w-full rounded-lg border border-gray-200 bg-gray-50/50 p-2.5 text-sm" />
+                    </div>
+                    <div>
+                      <label class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-gray-500">Phone</label>
+                      <input v-model="form.phone" placeholder="+234…" class="w-full rounded-lg border border-gray-200 bg-gray-50/50 p-2.5 text-sm" />
+                    </div>
                     <div>
                       <label class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-gray-500">Email address *</label>
                       <input v-model="form.email" type="email" placeholder="you@example.com" class="w-full rounded-lg border border-gray-200 bg-gray-50/50 p-2.5 text-sm" />
                     </div>
                     <div>
-                      <label class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-gray-500">Phone</label>
-                      <input v-model="form.phone" placeholder="+234…" class="w-full rounded-lg border border-gray-200 bg-gray-50/50 p-2.5 text-sm" />
+                      <label class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-gray-500">Confirm email address *</label>
+                      <input v-model="billing.confirmEmail" type="email" placeholder="Repeat your email" class="w-full rounded-lg border border-gray-200 bg-gray-50/50 p-2.5 text-sm" />
                     </div>
                   </div>
                 </div>
@@ -278,9 +359,10 @@
                   </label>
                 </div>
 
-                <button type="button" :disabled="submitting" class="w-full rounded-xl bg-[#0F7B52] px-4 py-3.5 text-sm font-bold text-white disabled:opacity-60" @click="submit">
+                <button v-if="paymentMethod !== 'googlepay'" type="button" :disabled="submitting" class="w-full rounded-xl bg-[#0F7B52] px-4 py-3.5 text-sm font-bold text-white disabled:opacity-60" @click="submit">
                   {{ submitting ? 'Please wait…' : 'Confirm & Book' }}
                 </button>
+                <p v-else class="text-center text-[11px] text-[#5F7185]">Use the Google Pay button above to pay and confirm your booking.</p>
               </div>
 
               <!-- Navigation -->
@@ -319,10 +401,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { packagesApi } from '@/api_factory/modules/packages';
 import { dealBookingsApi } from '@/api_factory/modules/dealBookings';
 import { dealOptionsApi } from '@/api_factory/modules/dealOptions';
+import { paymentsApi } from '@/api_factory/modules/payments';
 import CheckoutStepper from '~/components/checkout/CheckoutStepper.vue';
 
 const route = useRoute();
@@ -449,6 +532,109 @@ const promoInput = ref('');
 const promoLoading = ref(false);
 const promoError = ref('');
 const promo = ref<null | { code: string; discount: number; discountCurrency: string; baseAmount: number }>(null);
+
+/* ── Payment methods ── */
+const isNgn = computed(() => payCurrencyCode.value === 'NGN');
+const paymentMethod = ref<'card' | 'paypal' | 'googlepay'>('card');
+const countryList = ['Nigeria', 'United States', 'United Kingdom', 'Canada', 'Ghana', 'South Africa', 'Kenya', 'United Arab Emirates', 'France', 'Germany', 'Netherlands', 'Other'];
+const countryCodes: Record<string, string> = {
+  Nigeria: 'NG', 'United States': 'US', 'United Kingdom': 'GB', Canada: 'CA', Ghana: 'GH',
+  'South Africa': 'ZA', Kenya: 'KE', 'United Arab Emirates': 'AE', France: 'FR', Germany: 'DE', Netherlands: 'NL',
+};
+const billing = reactive({ country: 'United States', address: '', city: '', state: '', zip: '', confirmEmail: '' });
+const payConfig = ref<any>({});
+const stripeJs = ref<any>(null);
+let elementsInstance: any = null;
+let cardElement: any = null;
+let googlePayRequest: any = null;
+let googlePayButton: any = null;
+const cardComplete = ref(false);
+const cardError = ref('');
+const googlePayAvailable = ref(false);
+
+const loadStripeJs = () =>
+  new Promise<any>((resolve, reject) => {
+    const w = window as any;
+    if (w.Stripe) return resolve(w.Stripe);
+    const script = document.createElement('script');
+    script.src = 'https://js.stripe.com/v3/';
+    script.onload = () => resolve((window as any).Stripe);
+    script.onerror = () => reject(new Error('Stripe.js failed to load'));
+    document.head.appendChild(script);
+  });
+
+const initStripe = async () => {
+  if (isNgn.value || stripeJs.value || !payConfig.value?.stripePublishableKey) return;
+  try {
+    const Stripe = await loadStripeJs();
+    stripeJs.value = Stripe(payConfig.value.stripePublishableKey);
+    elementsInstance = stripeJs.value.elements();
+    cardElement = elementsInstance.create('card', {
+      hidePostalCode: true,
+      style: { base: { fontSize: '14px', color: '#0B1B33', '::placeholder': { color: '#9AA7B5' } } },
+    });
+    cardElement.on('change', (event: any) => {
+      cardComplete.value = event.complete;
+      cardError.value = event.error?.message || '';
+    });
+  } catch {
+    stripeJs.value = null;
+  }
+};
+
+const mountCard = async () => {
+  await nextTick();
+  if (!cardElement || cardElement._mounted) return;
+  const host = document.querySelector('#deal-card-element');
+  if (!host) return;
+  cardElement.mount(host);
+  cardElement._mounted = true;
+};
+
+const setupGooglePay = async () => {
+  await nextTick();
+  if (!stripeJs.value || googlePayRequest || !document.querySelector('#deal-googlepay-button')) return;
+  try {
+    const pr = stripeJs.value.paymentRequest({
+      country: 'US',
+      currency: payCurrencyCode.value.toLowerCase(),
+      total: { label: 'Flybeth booking', amount: Math.max(1, Math.round(estimate.value)) },
+      requestPayerName: true,
+      requestPayerEmail: true,
+      requestPayerPhone: true,
+    });
+    const canPay = await pr.canMakePayment();
+    if (!canPay) { googlePayAvailable.value = false; return; }
+    googlePayAvailable.value = true;
+    googlePayRequest = pr;
+    const container = document.querySelector('#deal-googlepay-button');
+    googlePayButton = elementsInstance.create('paymentRequestButton', { paymentRequest: pr });
+    googlePayButton.mount(container);
+    pr.on('paymentmethod', async (ev: any) => {
+      try {
+        const payload = await createBooking('googlepay');
+        if (!payload?.clientSecret) { ev.complete('fail'); return; }
+        const { error, paymentIntent } = await stripeJs.value.confirmCardPayment(
+          payload.clientSecret,
+          { payment_method: ev.paymentMethod.id },
+          { handleActions: false },
+        );
+        if (error) { ev.complete('fail'); stepError.value = error.message || 'Google Pay payment failed'; return; }
+        ev.complete('success');
+        if (paymentIntent?.status === 'requires_action') {
+          const { error: actionError } = await stripeJs.value.confirmCardPayment(payload.clientSecret);
+          if (actionError) { stepError.value = actionError.message || 'Payment could not be completed'; return; }
+        }
+        await finishPayment(payload);
+      } catch (e: any) {
+        ev.complete('fail');
+        stepError.value = e?.response?.data?.message || e?.message || 'Google Pay payment failed';
+      }
+    });
+  } catch {
+    googlePayAvailable.value = false;
+  }
+};
 
 const seatRows = [1, 2, 3, 4, 5, 6];
 const seatsForRow = (row: number) => ['A', 'B', 'C', 'D', 'E', 'F'].map((l) => `${row}${l}`);
@@ -596,6 +782,13 @@ const next = () => {
 
 onMounted(async () => {
   try {
+    try {
+      const cfg: any = await paymentsApi.publicConfig();
+      payConfig.value = cfg?.data?.data ?? cfg?.data ?? {};
+    } catch { payConfig.value = {}; }
+    billing.country = isNgn.value ? 'Nigeria' : 'United States';
+    if (!isNgn.value) await initStripe();
+
     const res: any = await packagesApi.getById(String(route.query.id || ''));
     const payload = res?.data?.data ?? res?.data;
     if (!payload || !payload._id) throw new Error('Deal not found');
@@ -624,41 +817,109 @@ onMounted(async () => {
   }
 });
 
+const buildPayload = (method: string) => {
+  const lead = form.travellers[0];
+  return {
+    dealId: deal.value._id,
+    tier: form.tier,
+    adults: form.adults,
+    children: form.children.map((c) => Number(c.age)),
+    travellerDetails: [
+      ...form.travellers.map((p) => ({ ...p, type: 'adult' })),
+      ...form.children.map((c) => ({ firstName: c.firstName, lastName: c.lastName, dob: '', gender: '', type: 'child', age: Number(c.age) })),
+    ],
+    extraBags: form.extraBags,
+    seats: form.seats,
+    options: selectedOptionIds.value,
+    upsellDealIds: selectedUpsellIds.value,
+    couponCode: promo.value?.code,
+    paymentCurrency: currentCurrency.value.code,
+    paymentMethod: method,
+    billing: {
+      country: billing.country,
+      address: billing.address,
+      city: billing.city,
+      state: billing.state,
+      zip: billing.zip,
+      confirmEmail: billing.confirmEmail,
+    },
+    travelDate: form.travelDate || undefined,
+    name: `${lead?.firstName || ''} ${lead?.lastName || ''}`.trim() || 'Guest',
+    email: form.email,
+    phone: form.phone,
+    notes: form.notes,
+  };
+};
+
+const createBooking = async (method: string) => {
+  const res: any = await dealBookingsApi.create(buildPayload(method));
+  return res?.data?.data ?? res?.data;
+};
+
+const finishPayment = async (payload: any) => {
+  try {
+    const reference = payload?.booking?.reference || payload?.reference;
+    if (reference) await dealBookingsApi.verify(reference);
+  } catch {}
+  confirmation.value = payload?.booking || payload || { reference: '—' };
+};
+
 const submit = async () => {
   stepError.value = '';
-  if (step.value === 'Payment') {
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) { stepError.value = 'Enter a valid email address'; return; }
-    if (!form.policiesAccepted) { stepError.value = 'Please accept the policies to continue'; return; }
+  // validations
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) { stepError.value = 'Enter a valid email address'; return; }
+  if (billing.confirmEmail && billing.confirmEmail.toLowerCase() !== form.email.toLowerCase()) {
+    stepError.value = 'The email addresses do not match'; return;
+  }
+  if (!billing.country || !billing.address.trim() || !billing.city.trim()) {
+    stepError.value = 'Enter your country, address and city'; return;
+  }
+  if (!form.policiesAccepted) { stepError.value = 'Please accept the policies to continue'; return; }
+  if (!isNgn.value && paymentMethod.value === 'card' && !cardComplete.value) {
+    stepError.value = 'Enter your card details to continue'; return;
   }
 
   submitting.value = true;
   try {
-    const lead = form.travellers[0];
-    const travellerDetails = [
-      ...form.travellers.map((p) => ({ ...p, type: 'adult' })),
-      ...form.children.map((c) => ({ firstName: c.firstName, lastName: c.lastName, dob: '', gender: '', type: 'child', age: Number(c.age) })),
-    ];
-    const res: any = await dealBookingsApi.create({
-      dealId: deal.value._id,
-      tier: form.tier,
-      adults: form.adults,
-      children: form.children.map((c) => Number(c.age)),
-      travellerDetails,
-      extraBags: form.extraBags,
-      seats: form.seats,
-      options: selectedOptionIds.value,
-      upsellDealIds: selectedUpsellIds.value,
-      couponCode: promo.value?.code,
-      paymentCurrency: currentCurrency.value.code,
-      travelDate: form.travelDate || undefined,
-      name: `${lead?.firstName || ''} ${lead?.lastName || ''}`.trim() || 'Guest',
-      email: form.email,
-      phone: form.phone,
-      notes: form.notes,
-    });
-    const payload = res?.data?.data ?? res?.data;
-    if (payload?.paymentUrl) { window.location.href = payload.paymentUrl; return; }
-    confirmation.value = payload?.booking || payload || { reference: '—' };
+    const payload = await createBooking(paymentMethod.value);
+    if (!payload) throw new Error('Could not create booking');
+
+    // Hosted checkout (Paystack in NGN, Stripe Checkout fallback).
+    if (payload.paymentUrl) { window.location.href = payload.paymentUrl; return; }
+
+    // Embedded card payment (Stripe Payment Element).
+    if (!isNgn.value && paymentMethod.value === 'card' && payload.clientSecret) {
+      if (!stripeJs.value || !cardElement) throw new Error('Card payments are unavailable right now');
+      const lead = form.travellers[0];
+      const { error, paymentIntent } = await stripeJs.value.confirmCardPayment(payload.clientSecret, {
+        payment_method: {
+          card: cardElement,
+          billing_details: {
+            name: `${lead?.firstName || ''} ${lead?.lastName || ''}`.trim() || 'Guest',
+            email: form.email,
+            phone: form.phone,
+            address: {
+              line1: billing.address,
+              city: billing.city,
+              state: billing.state,
+              postal_code: billing.zip,
+              country: countryCodes[billing.country] || 'US',
+            },
+          },
+        },
+        receipt_email: form.email,
+      });
+      if (error) { stepError.value = error.message || 'Card payment failed'; return; }
+      if (paymentIntent?.status === 'succeeded') { await finishPayment(payload); return; }
+      // Any other state (e.g. processing) falls through to confirmation.
+    }
+
+    if (payload.clientSecret && !isNgn.value && paymentMethod.value !== 'card') {
+      stepError.value = 'Complete the payment using the selected method';
+      return;
+    }
+
+    confirmation.value = payload.booking || payload || { reference: '—' };
   } catch (e: any) {
     const msg = e?.response?.data?.message || e?.message || 'Could not create booking';
     stepError.value = Array.isArray(msg) ? msg.join(' · ') : msg;
@@ -666,4 +927,25 @@ const submit = async () => {
     submitting.value = false;
   }
 };
+
+watch(step, async (value) => {
+  if (value !== 'Payment') return;
+  await nextTick();
+  if (!stripeJs.value) await initStripe();
+  if (!isNgn.value) {
+    await mountCard();
+    if (paymentMethod.value === 'googlepay') await setupGooglePay();
+  }
+});
+
+watch(paymentMethod, async (method) => {
+  if (step.value !== 'Payment') return;
+  await nextTick();
+  if (method === 'card') { await initStripe(); await mountCard(); }
+  if (method === 'googlepay') { await initStripe(); await setupGooglePay(); }
+});
+
+watch(estimate, (value) => {
+  googlePayRequest?.update?.({ total: { label: 'Flybeth booking', amount: Math.max(1, Math.round(value)) } });
+});
 </script>

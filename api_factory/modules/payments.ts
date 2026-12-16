@@ -1,6 +1,10 @@
-import { GATEWAY_ENDPOINT_WITH_AUTH } from "../axios.config";
+import { GATEWAY_ENDPOINT, GATEWAY_ENDPOINT_WITH_AUTH } from "../axios.config";
 
 export const paymentsApi = {
+    /** Publishable gateway keys for on-page card / wallet payments. */
+    publicConfig() {
+        return GATEWAY_ENDPOINT.get("/payments/public-config");
+    },
     initialize(data: { bookingId: string; amount?: number; currency?: string; provider?: string; callbackUrl?: string }) {
         return GATEWAY_ENDPOINT_WITH_AUTH.post("/payments/initialize", data);
     },
