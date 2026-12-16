@@ -236,6 +236,39 @@
                   </div>
                 </div>
 
+                <div v-if="upsellOptions.length">
+                  <h3 class="mb-1 text-sm font-black text-[#0B1B33]">Extras for your trip</h3>
+                  <p class="mb-2 text-[11px] text-[#5F7185]">Bundle a great rate with your booking.</p>
+                  <div class="grid gap-3 sm:grid-cols-2">
+                    <div v-for="u in upsellOptions" :key="u._id" class="overflow-hidden rounded-xl border" :class="selectedUpsellIds.includes(String(u._id)) ? 'border-[#0450A0]' : 'border-[#E4E9F1]'">
+                      <img v-if="u.images?.[0]" :src="u.images[0]" :alt="u.name" class="h-28 w-full object-cover" />
+                      <div class="p-3">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-[#0450A0]">{{ u.dealType === 'hotel' ? 'Hotel' : 'Car rental' }}</p>
+                        <p class="truncate text-xs font-bold text-[#0B1B33]">{{ u.name }}</p>
+                        <p class="text-[11px] text-[#5F7185]">{{ u.destination }}</p>
+                        <div class="mt-2 flex items-center justify-between">
+                          <span class="text-sm font-black text-[#0B1B33]">{{ money(upsellAmountInDeal(u)) }}</span>
+                          <button type="button" class="rounded-lg px-3 py-1.5 text-[11px] font-bold" :class="selectedUpsellIds.includes(String(u._id)) ? 'bg-[#0F7B52] text-white' : 'bg-[#0450A0] text-white'" @click="toggleUpsell(String(u._id))">
+                            {{ selectedUpsellIds.includes(String(u._id)) ? 'Added ✓' : 'Add to trip' }}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rounded-xl border border-[#E4E9F1] p-3.5">
+                  <p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-500">Promo code</p>
+                  <div class="flex gap-2">
+                    <input v-model="promoInput" placeholder="Enter promo code" class="min-w-0 flex-1 rounded-lg border border-gray-200 bg-gray-50/50 p-2.5 text-sm uppercase" @keyup.enter="applyPromo" />
+                    <button type="button" :disabled="promoLoading" class="rounded-lg bg-[#0450A0] px-4 py-2.5 text-xs font-bold text-white disabled:opacity-60" @click="applyPromo">
+                      {{ promoLoading ? 'Checking…' : 'Apply' }}
+                    </button>
+                  </div>
+                  <p v-if="promoError" class="mt-2 text-[11px] font-semibold text-red-600">{{ promoError }}</p>
+                  <p v-if="promo" class="mt-2 text-[11px] font-semibold text-emerald-700">Code {{ promo.code }} applied — saving {{ money(promoDiscountInDeal) }}</p>
+                </div>
+
                 <div class="rounded-xl border border-[#E4E9F1] p-3.5">
                   <p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-500">Policies</p>
                   <p class="text-[12px] leading-relaxed text-[#5F7185]">{{ deal.cancellationPolicy || 'Free cancellation up to 72 hours before travel' }}</p>
@@ -294,7 +327,7 @@ import CheckoutStepper from '~/components/checkout/CheckoutStepper.vue';
 
 const route = useRoute();
 const { currentCurrency } = useSettings();
-const { formatFrom } = useCurrencyConvert();
+const { convertBetween, formatFrom } = useCurrencyConvert();
 
 const deal = ref<any>(null);
 const loading = ref(true);
@@ -398,6 +431,25 @@ const selectedOptionsDetails = computed(() =>
   [...customiseOptions.value, ...protectOptions.value].filter((o) => selectedOptionIds.value.includes(o._id)));
 
 /* ── Seat map ── */
+/* ── Upsells (hotel / car) ── */
+const upsellPool = ref<any[]>([]);
+const selectedUpsellIds = ref<string[]>([]);
+
+const upsellPrice = (u: any) => {
+  const tiers = Object.values(u?.priceTiers || {}).map((v: any) => Number(v) || 0).filter((v) => v > 0);
+  return Number(u?.fromPrice) || (tiers.length ? Math.min(...tiers) : 0) || Number(u?.totalPrice) || 0;
+};
+const upsellOptions = computed(() =>
+  upsellPool.value.filter((u) => String(u._id) !== String(deal.value?._id) && u.dealType !== deal.value?.dealType));
+const upsellAmountInDeal = (u: any) =>
+  convertBetween(upsellPrice(u), u?.currency || 'USD', deal.value?.currency || 'USD');
+
+/* ── Promo code ── */
+const promoInput = ref('');
+const promoLoading = ref(false);
+const promoError = ref('');
+const promo = ref<null | { code: string; discount: number; discountCurrency: string; baseAmount: number }>(null);
+
 const seatRows = [1, 2, 3, 4, 5, 6];
 const seatsForRow = (row: number) => ['A', 'B', 'C', 'D', 'E', 'F'].map((l) => `${row}${l}`);
 const toggleSeat = (seat: string) => {
@@ -412,7 +464,7 @@ const toggleSeat = (seat: string) => {
 };
 
 /* ── Pricing ── */
-const breakdown = computed(() => {
+const baseLines = computed(() => {
   const t = tiers.value.find((x) => x.key === form.tier);
   if (!t) return [] as Array<{ label: string; amount: number }>;
   const people = peopleCount.value;
@@ -443,10 +495,80 @@ const breakdown = computed(() => {
   for (const option of selectedOptionsDetails.value) {
     lines.push({ label: option.label, amount: optionAmount(option) });
   }
+
+  for (const id of selectedUpsellIds.value) {
+    const upsell = upsellPool.value.find((u) => String(u._id) === String(id));
+    if (upsell) {
+      lines.push({
+        label: `Add ${upsell.dealType === 'hotel' ? 'hotel' : 'car'}: ${upsell.name}`,
+        amount: upsellAmountInDeal(upsell),
+      });
+    }
+  }
+  return lines;
+});
+
+const estimateBase = computed(() => baseLines.value.reduce((sum, l) => sum + l.amount, 0));
+
+const promoDiscountInDeal = computed(() => {
+  if (!promo.value) return 0;
+  const converted = convertBetween(promo.value.discount, promo.value.discountCurrency, deal.value?.currency || 'USD');
+  return Math.min(estimateBase.value, Math.max(0, converted));
+});
+
+const breakdown = computed(() => {
+  const lines = [...baseLines.value];
+  if (promo.value) lines.push({ label: `Promo code ${promo.value.code}`, amount: -promoDiscountInDeal.value });
   return lines;
 });
 
 const estimate = computed(() => breakdown.value.reduce((sum, l) => sum + l.amount, 0));
+
+// A promo discount is tied to a total; drop it if the basket changes.
+watch(estimateBase, (total) => {
+  if (promo.value && Math.abs(total - promo.value.baseAmount) > 0.01) {
+    promo.value = null;
+    promoError.value = 'Your basket changed — re-apply the promo code.';
+  }
+});
+
+const toggleUpsell = (id: string) => {
+  const i = selectedUpsellIds.value.indexOf(id);
+  if (i >= 0) selectedUpsellIds.value.splice(i, 1);
+  else selectedUpsellIds.value.push(id);
+};
+
+const applyPromo = async () => {
+  promoError.value = '';
+  const code = promoInput.value.trim();
+  if (!code) { promoError.value = 'Enter a promo code'; return; }
+  promoLoading.value = true;
+  try {
+    const res: any = await dealBookingsApi.applyPromo({
+      code,
+      dealId: deal.value._id,
+      amount: estimateBase.value,
+      currency: deal.value?.currency || 'USD',
+    });
+    const payload = res?.data?.data ?? res?.data;
+    if (!payload?.valid) {
+      promo.value = null;
+      promoError.value = payload?.reason || 'That promo code is not valid';
+      return;
+    }
+    promo.value = {
+      code: payload.code,
+      discount: Number(payload.discount) || 0,
+      discountCurrency: payload.discountCurrency || payload.coupon?.currency || 'USD',
+      baseAmount: estimateBase.value,
+    };
+  } catch (e: any) {
+    const msg = e?.response?.data?.message || e?.message || 'Could not check that code';
+    promoError.value = Array.isArray(msg) ? msg.join(' · ') : msg;
+  } finally {
+    promoLoading.value = false;
+  }
+};
 
 /* ── Navigation ── */
 const next = () => {
@@ -485,6 +607,16 @@ onMounted(async () => {
       const optRes: any = await dealOptionsApi.getPublic();
       options.value = optRes?.data?.data ?? optRes?.data ?? [];
     } catch { options.value = []; }
+
+    try {
+      const [hotelsRes, carsRes]: any[] = await Promise.all([
+        packagesApi.getAll({ type: 'hotel' }),
+        packagesApi.getAll({ type: 'car' }),
+      ]);
+      const hotels = hotelsRes?.data?.data ?? hotelsRes?.data ?? [];
+      const cars = carsRes?.data?.data ?? carsRes?.data ?? [];
+      upsellPool.value = [...(Array.isArray(hotels) ? hotels.slice(0, 2) : []), ...(Array.isArray(cars) ? cars.slice(0, 2) : [])];
+    } catch { upsellPool.value = []; }
   } catch (e: any) {
     error.value = e?.message || 'Deal not available';
   } finally {
@@ -515,6 +647,8 @@ const submit = async () => {
       extraBags: form.extraBags,
       seats: form.seats,
       options: selectedOptionIds.value,
+      upsellDealIds: selectedUpsellIds.value,
+      couponCode: promo.value?.code,
       paymentCurrency: currentCurrency.value.code,
       travelDate: form.travelDate || undefined,
       name: `${lead?.firstName || ''} ${lead?.lastName || ''}`.trim() || 'Guest',

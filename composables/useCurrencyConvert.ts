@@ -23,6 +23,17 @@ export const useCurrencyConvert = () => {
     return usd * (currentCurrency.value.rate || 1)
   }
 
+  /** Convert between two arbitrary currencies using the same rate table. */
+  const convertBetween = (amount: number | string, fromCurrency = 'USD', toCurrency = 'USD') => {
+    const value = Number(amount) || 0
+    const from = String(fromCurrency || 'USD').toUpperCase()
+    const to = String(toCurrency || 'USD').toUpperCase()
+    if (from === to) return value
+    const fromRate = rateOf(from) || 1
+    const toRate = rateOf(to) || 1
+    return (value / fromRate) * toRate
+  }
+
   /** Format an amount already expressed in the selected currency. */
   const formatAmount = (amount: number | string) => {
     const value = Number(amount) || 0
@@ -41,5 +52,5 @@ export const useCurrencyConvert = () => {
   const formatFrom = (amount: number | string, fromCurrency = 'USD') =>
     formatAmount(convert(amount, fromCurrency))
 
-  return { convert, formatAmount, formatFrom, rateOf }
+  return { convert, convertBetween, formatAmount, formatFrom, rateOf }
 }
