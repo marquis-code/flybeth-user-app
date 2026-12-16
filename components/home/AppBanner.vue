@@ -3,7 +3,7 @@
     <div class="overflow-hidden rounded-2xl bg-[#0A1A4F]">
       <div class="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
         <div class="max-w-lg">
-          <h2 class="text-2xl font-black text-white sm:text-3xl">{{ promo.title }}</h2>
+          <h2 class="text-2xl font-black text-white sm:text-[26px]">{{ promo.title }}</h2>
           <p v-if="promo.subtitle" class="mt-2 text-sm text-white/75">{{ promo.subtitle }}</p>
           <div class="mt-4 flex flex-wrap items-center gap-3">
             <span v-if="promo.badge" class="rounded-lg bg-[#FFC52F] px-3 py-1.5 text-sm font-black text-[#0B1B33]">{{ promo.badge }}</span>

@@ -3,7 +3,7 @@
   <section v-else class="mx-auto max-w-7xl px-5 py-14">
     <div class="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 class="text-2xl font-black tracking-tight text-[#0B1B33] sm:text-3xl">
+        <h2 class="text-2xl font-black tracking-tight text-[#0B1B33] sm:text-[26px]">
           {{ heading }}
         </h2>
         <p class="mt-1 text-[12px] text-[#8A97A8]">{{ caption }}</p>

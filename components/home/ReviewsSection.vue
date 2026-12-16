@@ -5,7 +5,7 @@
     <div class="mx-auto max-w-7xl px-5 py-14">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 class="text-2xl font-black tracking-tight text-[#0B1B33] sm:text-3xl">
+          <h2 class="text-2xl font-black tracking-tight text-[#0B1B33] sm:text-[26px]">
             What do our customers say about our service?
           </h2>
           <p v-if="summary.reviewCount" class="mt-2 flex items-center gap-2 text-[13px] text-[#5F7185]">

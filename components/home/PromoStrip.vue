@@ -3,7 +3,7 @@
     <div class="overflow-hidden rounded-2xl bg-[#0A1A4F] p-5 sm:p-7">
       <div class="grid gap-4 lg:grid-cols-5">
         <div class="flex flex-col justify-center lg:col-span-1">
-          <h2 class="text-2xl font-black leading-tight text-white sm:text-3xl">{{ heading }}</h2>
+          <h2 class="text-2xl font-black leading-tight text-white sm:text-[26px]">{{ heading }}</h2>
           <p class="mt-2 text-[13px] leading-relaxed text-white/70">{{ caption }}</p>
           <NuxtLink v-if="ctaLabel" :to="ctaLink" class="mt-4 inline-flex w-fit rounded-full bg-white px-5 py-2.5 text-[12px] font-bold text-[#0450A0]">
             {{ ctaLabel }}

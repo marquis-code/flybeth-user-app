@@ -1,12 +1,12 @@
 <template>
-  <div class="mb-8 flex flex-wrap items-end justify-between gap-3">
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
     <div>
       <p
         v-if="eyebrow"
-        class="text-[11px] font-bold uppercase tracking-[0.18em]"
+        class="text-[10.5px] font-bold uppercase tracking-[0.16em]"
         :style="{ color: accent }"
       >{{ eyebrow }}</p>
-      <h2 class="mt-2 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">{{ title }}</h2>
+      <h2 class="mt-1.5 text-2xl font-black tracking-tight text-slate-900 sm:text-[28px]">{{ title }}</h2>
     </div>
     <NuxtLink
       v-if="linkTo"

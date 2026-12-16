@@ -55,7 +55,7 @@
     <section class="mx-auto max-w-7xl px-5 py-8 sm:py-10">
       <div class="mx-auto max-w-2xl text-center mb-6">
         <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0D1DAD]">Book every part of the trip</p>
-        <h2 class="mt-1 text-2xl sm:text-3xl font-black tracking-tight text-[#0B1B33]">One platform. Every way to travel.</h2>
+        <h2 class="mt-1 text-2xl sm:text-[26px] font-black tracking-tight text-[#0B1B33]">One platform. Every way to travel.</h2>
         <p class="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#5F7185]">
           Book a single trip or build the whole itinerary — every product shares the same secure checkout.
         </p>
@@ -196,7 +196,7 @@
         <div class="grid items-center gap-8 lg:grid-cols-2">
           <div>
             <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0450A0]">Fare alerts</p>
-            <h2 class="mt-2 text-2xl font-black tracking-tight text-[#0B1B33] sm:text-3xl">Get the best fares in your inbox.</h2>
+            <h2 class="mt-2 text-2xl font-black tracking-tight text-[#0B1B33] sm:text-[26px]">Get the best fares in your inbox.</h2>
             <p class="mt-2 text-sm leading-relaxed text-[#5F7185]">
               Occasional deal alerts and price drops. No spam, unsubscribe any time.
             </p>

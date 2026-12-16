@@ -6,7 +6,7 @@
       <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0450A0]">Limited time</p>
-          <h2 class="mt-2 text-2xl font-black tracking-tight text-[#0B1B33] sm:text-3xl">
+          <h2 class="mt-2 text-2xl font-black tracking-tight text-[#0B1B33] sm:text-[26px]">
             {{ coupon.headline || 'Start saving today. Never miss a promotion.' }}
           </h2>
           <p v-if="coupon.description" class="mt-2 max-w-xl text-sm leading-relaxed text-[#5F7185]">
