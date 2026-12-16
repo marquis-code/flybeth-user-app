@@ -161,7 +161,7 @@
                 <div class="pk-fc-footer">
                   <div class="pk-fc-price">
                     <span class="pk-fc-from">from</span>
-                    <span class="pk-fc-amt">{{ formatPrice(packagePrice(pkg)) }}</span>
+                    <span class="pk-fc-amt">{{ formatFrom(packagePrice(pkg), pkg.currency) }}</span>
                     <span class="pk-fc-per">/ person</span>
                   </div>
                   <button class="pk-fc-btn">View deal →</button>
@@ -209,12 +209,12 @@
             </div>
 
             <div class="pk-sb-block">
-              <p class="pk-sb-label">Max price <strong>{{ formatPrice(maxPriceFilter) }}</strong></p>
+              <p class="pk-sb-label">Max price <strong>{{ formatAmount(maxPriceFilter) }}</strong></p>
               <div class="pk-range-wrap">
                 <input type="range" :min="minPrice" :max="maxPrice" step="50" v-model.number="maxPriceFilter" class="pk-range" />
                 <div class="pk-range-ends">
-                  <span>{{ formatPrice(minPrice) }}</span>
-                  <span>{{ formatPrice(maxPrice) }}</span>
+                  <span>{{ formatAmount(minPrice) }}</span>
+                  <span>{{ formatAmount(maxPrice) }}</span>
                 </div>
               </div>
             </div>
@@ -339,7 +339,7 @@
                 <div class="pk-card-footer">
                   <div class="pk-card-price">
                     <span class="pk-card-from">from</span>
-                    <span class="pk-card-amt">{{ formatPrice(packagePrice(pkg)) }}</span>
+                    <span class="pk-card-amt">{{ formatFrom(packagePrice(pkg), pkg.currency) }}</span>
                     <span class="pk-card-per">/ person</span>
                   </div>
                   <button class="pk-card-btn" @click="selectPackage(pkg)">View →</button>
@@ -391,6 +391,7 @@ import LocationPicker from '@/components/LocationPicker.vue'
 
 const route = useRoute()
 const { formatPrice } = useSettings()
+const { convert, formatAmount, formatFrom } = useCurrencyConvert()
 
 const { loading, packages, fetchAllPackages } = useFetchAllPackages()
 const { featuredPackages, fetchFeaturedPackages } = useFetchFeaturedPackages()
@@ -505,13 +506,14 @@ const packageMatchesCategory = (p: any, category: string): boolean => {
   return chip.terms.some((term) => haystack.includes(term.toLowerCase()))
 }
 
+const priceInSelected = (p: any) => convert(packagePrice(p), p?.currency || 'USD')
 const minPrice = computed(() => {
-  const prices = (packages.value || []).map(packagePrice).filter((p: number) => p > 0)
+  const prices = (packages.value || []).map(priceInSelected).filter((p: number) => p > 0)
   if (!prices.length) return 0
   return Math.floor(Math.min(...prices))
 })
 const maxPrice = computed(() => {
-  const prices = (packages.value || []).map(packagePrice).filter((p: number) => p > 0)
+  const prices = (packages.value || []).map(priceInSelected).filter((p: number) => p > 0)
   if (!prices.length) return 10000
   return Math.max(1000, Math.ceil(Math.max(...prices)))
 })
@@ -522,7 +524,7 @@ const filteredPackages = computed(() => {
   const q = String(searchQuery.value.destination || '').trim().toLowerCase()
   const duration = searchQuery.value.duration
   return packages.value.filter((p: any) => {
-    const price = packagePrice(p)
+    const price = priceInSelected(p)
     if (price > maxPriceFilter.value) return false
     if (!packageMatchesCategory(p, activeCategory.value)) return false
     if (activeStars.value.length && !activeStars.value.includes(p.stars)) return false
@@ -536,8 +538,8 @@ const filteredPackages = computed(() => {
 
 const sortedPackages = computed(() =>
   [...filteredPackages.value].sort((a: any, b: any) => {
-    const pa = packagePrice(a)
-    const pb = packagePrice(b)
+    const pa = priceInSelected(a)
+    const pb = priceInSelected(b)
     if (sortBy.value === 'price_asc') return pa - pb
     if (sortBy.value === 'price_desc') return pb - pa
     if (sortBy.value === 'duration') return (packageDuration(a) || 99) - (packageDuration(b) || 99)

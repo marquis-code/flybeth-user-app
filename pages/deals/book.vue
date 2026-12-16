@@ -252,10 +252,12 @@ const tiers = computed(() => {
     .map(([key, label]) => ({ key, label, price: Number(t[key]) }));
 });
 
+const { formatFrom } = useCurrencyConvert()
+const { currentCurrency } = useSettings()
+
 const symbol = (currency: string) =>
   currency === 'NGN' ? '₦' : currency === 'GBP' ? '£' : currency === 'EUR' ? '€' : '$';
-const money = (value: any) =>
-  `${symbol(String(deal.value?.currency || 'USD').toUpperCase())}${Number(value || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+const money = (value: any) => formatFrom(value, deal.value?.currency || 'USD');
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
@@ -384,6 +386,7 @@ const submit = async () => {
       adults: form.adults,
       children: form.children.map((c) => Number(c.age)),
       options: selectedOptionIds.value,
+      paymentCurrency: currentCurrency.value.code,
       travelDate: form.travelDate || undefined,
       name: form.name,
       email: form.email,

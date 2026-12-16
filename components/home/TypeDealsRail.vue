@@ -50,7 +50,7 @@
           <div class="mt-3 flex items-end justify-between">
             <div>
               <p class="text-[10px] uppercase tracking-wider text-[#8A97A8]">From</p>
-              <p class="text-[17px] font-black text-[#0B1B33]">{{ money(deal.fromPrice || deal.totalPrice, deal.currency) }}</p>
+              <p class="text-[17px] font-black text-[#0B1B33]">{{ formatFrom(deal.fromPrice || deal.totalPrice, deal.currency) }}</p>
             </div>
             <span class="text-[11px] font-bold text-[#0450A0] group-hover:underline">View →</span>
           </div>
@@ -111,6 +111,7 @@ const HEADINGS: Record<string, string> = {
 };
 
 const { content } = useSiteContent();
+const { formatFrom } = useCurrencyConvert();
 
 const heading = computed(() => content(`deals.${props.type}.title`, HEADINGS[props.type] || `${props.label} deals`));
 

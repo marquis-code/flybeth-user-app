@@ -94,6 +94,8 @@ const pkg = ref<any>(null);
 const pending = ref(true);
 const error = ref('');
 
+const { formatFrom } = useCurrencyConvert()
+
 const sourceLabel = computed(() => {
   const source = String(pkg.value?.source || 'business');
   if (source === 'duffel') return 'Duffel';
@@ -107,10 +109,7 @@ const formatPrice = (value: any) =>
   Number(value || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
 
 const currency = computed(() => String(pkg.value?.currency || 'USD').toUpperCase());
-const money = (value: any) => {
-  const symbol = currency.value === 'NGN' ? '₦' : currency.value === 'GBP' ? '£' : currency.value === 'EUR' ? '€' : '$';
-  return `${symbol}${formatPrice(value)}`;
-};
+const money = (value: any) => formatFrom(value, currency.value);
 
 const TIER_LABELS: Record<string, string> = {
   single: 'Per person (single)',
