@@ -1646,13 +1646,16 @@ const swapFlightLocations = (leg: { origin: string; destination: string }) => {
 @media (max-width: 900px) {
   .sw-panel { padding: 14px; }
 
-  /* Fields stack; dividers become horizontal hairlines */
-  .sw-bar { flex-direction: column; align-items: stretch; }
-  .sw-loc-group { flex-direction: column; width: 100%; }
+  /* Fields stack; dividers become horizontal hairlines.
+     flex-basis must be auto here — a 0 basis (from the desktop row layout)
+     collapsed the fields to their min-height and made the location names
+     overlap the next field on phones. */
+  .sw-bar { flex-direction: column; align-items: stretch; height: auto; }
+  .sw-loc-group { flex-direction: column; width: 100%; flex: 0 0 auto; height: auto; }
   .sw-bar-div, .sw-bar-div--vert { width: auto; height: 1px; margin: 2px 12px; }
-  .sw-field { width: 100%; min-width: 0; padding: 10px 12px; }
+  .sw-field { width: 100%; min-width: 0; padding: 10px 12px; flex: 0 0 auto; height: auto; }
   .sw-field--date, .sw-field--pax, .sw-field--pax-class,
-  .sw-field--time, .sw-field--cat, .sw-field--class { flex: 1 1 100%; min-width: 0; }
+  .sw-field--time, .sw-field--cat, .sw-field--class { flex: 0 0 auto; min-width: 0; }
 
   /* Stacked fields: retain the hairline divider between From and To, while hiding the floating circular button */
   .sw-swap-wrap { display: flex; align-items: center; width: 100%; height: auto; position: static; }

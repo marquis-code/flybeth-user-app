@@ -2,16 +2,16 @@
   <Transition name="slide-up">
     <div
       v-if="show && !isDismissed"
-      class="fixed bottom-24 sm:bottom-6 left-1/2 -translate-x-1/2 z-[9999] w-[90%] max-w-2xl"
+      class="fixed bottom-24 left-1/2 z-[9999] w-[92%] max-w-2xl -translate-x-1/2 sm:bottom-6 sm:w-[90%]"
     >
-      <div class="bg-[#00133D] text-white rounded-full px-4 py-3 md:px-5 md:py-4 shadow-2xl flex items-center justify-between gap-3 border border-white/10">
+      <div class="flex items-center justify-between gap-2.5 rounded-2xl border border-white/10 bg-[#00133D] px-3 py-2.5 text-white shadow-2xl sm:gap-3 sm:rounded-full sm:px-4 sm:py-3 md:px-5 md:py-4">
 
         <!-- Left: Avatar + Content -->
         <div class="flex items-center gap-3 min-w-0">
 
           <!-- Expert Avatar -->
           <div class="relative flex-shrink-0">
-            <div class="h-11 w-11 rounded-full overflow-hidden border-2 border-white/20">
+            <div class="h-9 w-9 overflow-hidden rounded-full border-2 border-white/20 sm:h-11 sm:w-11">
               <img
                 src="/images/expert-avatar.png"
                 alt="Travel Expert"
@@ -23,10 +23,10 @@
 
           <!-- Text Content -->
           <div class="flex flex-col min-w-0">
-            <p class="text-sm md:text-base font-bold text-white leading-tight truncate">
+            <p class="truncate text-[13px] font-bold leading-tight text-white sm:text-sm md:text-base">
               Call our Travel Experts 24/7
             </p>
-            <p class="text-xs md:text-sm text-white/80 mt-0.5 leading-tight">
+            <p class="mt-0.5 text-[11px] leading-tight text-white/80 sm:text-xs md:text-sm">
               +1 844 FLYBETH (359-2384) 
               <!-- &nbsp;·&nbsp; Say
               <span class="text-orange-400 font-bold ">DIAL10</span>
@@ -40,14 +40,14 @@
         <div class="flex items-center gap-2 flex-shrink-0">
           <button
             @click="callExpert"
-            class="bg-white text-[#00133D] font-bold text-sm md:text-base px-5 py-2.5 rounded-full hover:bg-white/90 active:scale-95 transition-all duration-150 whitespace-nowrap shadow-md"
+            class="whitespace-nowrap rounded-full bg-white px-4 py-2 text-[12px] font-bold text-[#00133D] shadow-md transition-all duration-150 hover:bg-white/90 active:scale-95 sm:px-5 sm:py-2.5 sm:text-sm md:text-base"
           >
             Call us
           </button>
 
           <button
             @click="dismiss"
-            class="h-7 w-7 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors flex-shrink-0"
+            class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/10"
             aria-label="Dismiss"
           >
             <XMarkIcon class="h-4 w-4 text-white/60" />

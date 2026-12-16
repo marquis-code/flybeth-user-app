@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white rounded-xl overflow-hidden mb-4 border border-gray-200 transition-all duration-300 hover:shadow-md relative p-3 sm:p-4 pb-3">
+  <div class="bg-white rounded-xl overflow-hidden mb-4 border border-gray-200 transition-all duration-300 hover:shadow-md relative p-3 sm:p-4" :class="[isRecommended ? 'pt-8 sm:pt-9' : '', 'pb-3']">
     
     <!-- Top left Badge if recommended -->
     <div v-if="isRecommended" class="absolute top-0 left-0 bg-brand-green/10 text-brand-green text-[10px] font-bold px-2 py-0.5 rounded-br-lg flex items-center gap-1 uppercase z-10">

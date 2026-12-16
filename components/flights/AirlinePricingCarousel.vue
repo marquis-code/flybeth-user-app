@@ -1,6 +1,6 @@
 <template>
   <div class="mb-6 mt-4">
-    <div class="flex items-center gap-2 mb-3">
+    <div class="mb-3 flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">
       <h3 class="font-bold text-black text-sm">Lowest price by airline</h3>
       <span class="text-xs text-gray-500 font-medium">Includes alternate dates & nearby airports</span>
     </div>

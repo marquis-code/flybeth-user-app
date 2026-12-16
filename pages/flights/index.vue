@@ -72,19 +72,33 @@
 
 
       <!-- Curated deal banner (arrived from a Flybeth flight deal) -->
-      <div v-if="featuredDeal" class="mb-4 flex flex-wrap items-center gap-4 rounded-2xl border border-[#DBE2EA] bg-white p-4 shadow-sm">
-        <img v-if="featuredDeal.images?.[0]" :src="featuredDeal.images[0]" :alt="featuredDeal.name" class="h-24 w-36 shrink-0 rounded-xl object-cover" />
-        <div class="min-w-0 flex-1">
-          <span class="inline-flex items-center gap-1 rounded-full bg-[#E8EEFF] px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.12em] text-[#0450A0]">✈ Flybeth curated</span>
-          <p class="mt-1.5 text-base font-black text-[#0B1B33]">{{ featuredDeal.name }}</p>
-          <p class="mt-0.5 text-xs text-[#5F7185]">
-            {{ featuredDeal.destination }}<span v-if="featuredDeal.duration"> · {{ featuredDeal.duration }} nights</span><span v-if="featuredDeal.stars"> · {{ featuredDeal.stars }}-star</span>
-            · from <strong class="text-[#0B1B33]">{{ formatFrom(featuredDeal.fromPrice || featuredDeal.totalPrice, featuredDeal.currency) }}</strong>
-          </p>
-        </div>
-        <div class="flex items-center gap-2">
-          <NuxtLink :to="`/deals/book?id=${featuredDeal._id}`" class="rounded-xl bg-[#0450A0] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#033e80]">Book this deal</NuxtLink>
-          <button type="button" class="rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-bold text-gray-500 transition hover:text-gray-800" @click="dismissFeaturedDeal">Dismiss</button>
+      <div v-if="featuredDeal" class="mb-4 overflow-hidden rounded-2xl border border-[#DBE2EA] bg-white shadow-sm sm:mb-5">
+        <div class="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
+          <img
+            v-if="featuredDeal.images?.[0]"
+            :src="featuredDeal.images[0]"
+            :alt="featuredDeal.name"
+            class="h-40 w-full rounded-xl object-cover sm:h-24 sm:w-36 sm:shrink-0"
+          />
+          <div class="min-w-0 flex-1">
+            <span class="inline-flex items-center gap-1 rounded-full bg-[#E8EEFF] px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.12em] text-[#0450A0]">✈ Flybeth curated</span>
+            <p class="mt-2 text-[17px] font-black leading-snug tracking-tight text-[#0B1B33] sm:mt-1.5 sm:text-[18px]">{{ featuredDeal.name }}</p>
+            <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-[#5F7185] sm:mt-1.5">
+              <span v-if="featuredDeal.destination" class="font-semibold text-[#3D5A7A]">{{ featuredDeal.destination }}</span>
+              <span v-if="featuredDeal.duration" class="whitespace-nowrap">· {{ featuredDeal.duration }} nights</span>
+              <span v-if="featuredDeal.stars" class="whitespace-nowrap">· {{ featuredDeal.stars }}-star</span>
+              <span class="whitespace-nowrap rounded-full bg-[#F4F7FB] px-2.5 py-1 sm:bg-transparent sm:p-0">
+                from <strong class="text-sm font-black text-[#0B1B33]">{{ formatFrom(featuredDeal.fromPrice || featuredDeal.totalPrice, featuredDeal.currency) }}</strong>
+              </span>
+            </div>
+          </div>
+          <div class="flex w-full items-center gap-2 sm:w-auto sm:shrink-0">
+            <NuxtLink
+              :to="`/deals/book?id=${featuredDeal._id}`"
+              class="flex-1 rounded-xl bg-[#0450A0] px-4 py-2.5 text-center text-xs font-bold text-white transition hover:bg-[#033e80] sm:flex-none"
+            >Book this deal</NuxtLink>
+            <button type="button" class="shrink-0 rounded-xl border border-gray-200 px-3.5 py-2.5 text-xs font-bold text-gray-500 transition hover:text-gray-800" @click="dismissFeaturedDeal">Dismiss</button>
+          </div>
         </div>
       </div>
 
