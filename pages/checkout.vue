@@ -1488,7 +1488,9 @@ const normalizeFlightData = (rawFlight: any) => {
     })
 
     const firstSegment = rawFlight.slices[0]?.segments?.[0]
-    const lastSegment = rawFlight.slices[rawFlight.slices.length - 1]?.segments?.slice(-1)[0]
+    // The trip's destination is the end of the OUTBOUND slice. Using the last
+    // slice made round trips show the return destination (the origin) — LOS → LOS.
+    const lastSegment = rawFlight.slices[0]?.segments?.slice(-1)[0]
     
     let tripType = 'One Way'
     if (rawFlight.slices.length > 2) {
@@ -1560,7 +1562,8 @@ const normalizeFlightData = (rawFlight: any) => {
     })
 
     const firstSegment = rawFlight.itineraries[0]?.segments?.[0]
-    const lastSegment = rawFlight.itineraries[rawFlight.itineraries.length - 1]?.segments?.slice(-1)[0]
+    // Trip destination = end of the outbound itinerary (round trips end at origin).
+    const lastSegment = rawFlight.itineraries[0]?.segments?.slice(-1)[0]
     
     let tripType = 'One Way'
     if (rawFlight.itineraries.length > 2) {
