@@ -126,14 +126,6 @@
         <button @click="$emit('pay-now')" class="ck-sb-btn ck-sb-btn--primary">
           Confirm & Pay Securely
         </button>
-
-        <button 
-          v-if="flight?.rawOffer?.provider === 'duffel' || $route.query.provider === 'duffel'" 
-          @click="$emit('hold-now')" 
-          class="ck-sb-btn ck-sb-btn--second"
-        >
-          Hold Reservation
-        </button>
     </div>
     <div class="ck-sb-meta mt-3 pt-3 border-t border-gray-100">
        <p class="text-[11px] leading-relaxed text-amber-900 bg-amber-50/90 border border-amber-200/80 p-2.5 rounded-xl font-medium">
@@ -167,7 +159,7 @@ const props = defineProps({
   showPayButton: { type: Boolean, default: false },
 })
 
-defineEmits(['apply-promo', 'pay-now', 'hold-now'])
+defineEmits(['apply-promo', 'pay-now'])
 
 const showBreakdown = ref(false)
 const currentStay = computed(() => props.bundledStay || props.stay)

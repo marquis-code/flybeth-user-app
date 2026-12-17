@@ -109,390 +109,52 @@
         </div>
       </div>
 
-      <!-- ─── RESERVED / BANK TRANSFER (STEPPED REDESIGN) ─── -->
-      <div v-else class="bg-white rounded-3xl border border-slate-200/90 w-full max-w-xl shadow-xl overflow-hidden">
-        
-        <!-- Stepped Header / Navigation Indicator -->
-        <div class="bg-slate-50/90 border-b border-slate-200/80 px-4 sm:px-6 pt-5 pb-4">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <span class="text-[10px] font-black uppercase tracking-widest text-[#0D1DAD] bg-blue-100/70 px-2.5 py-0.5 rounded-full">
-                Seats Reserved on Hold
-              </span>
-              <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight mt-1">
-                Booking Reference: <span class="text-[#0D1DAD] font-mono">{{ bookingRef }}</span>
-              </h2>
-            </div>
-            <button 
-              type="button"
-              @click="copyReference"
-              class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-blue-400 text-slate-600 hover:text-blue-700 text-xs font-bold transition-all shadow-sm flex items-center gap-1 shrink-0"
-              title="Copy Reference"
-            >
-              <Copy v-if="!copiedRef" class="w-3.5 h-3.5" />
-              <Check v-else class="w-3.5 h-3.5 text-emerald-600" />
-              <span>{{ copiedRef ? 'Copied' : 'Copy PNR' }}</span>
-            </button>
-          </div>
-
-          <!-- Progress Stepper -->
-          <div class="grid grid-cols-3 gap-2 text-center text-xs font-bold">
-            <button 
-              type="button"
-              @click="currentStep = 1"
-              class="py-2 px-1 rounded-xl transition-all flex flex-col items-center justify-center gap-1"
-              :class="currentStep === 1 ? 'bg-white shadow-sm border border-slate-200 text-[#0D1DAD]' : 'text-slate-400 hover:text-slate-600'"
-            >
-              <div class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black" :class="currentStep === 1 ? 'bg-[#0D1DAD] text-white' : 'bg-slate-200 text-slate-600'">1</div>
-              <span class="text-[11px] truncate">1. Reservation</span>
-            </button>
-
-            <button 
-              type="button"
-              @click="currentStep = 2"
-              class="py-2 px-1 rounded-xl transition-all flex flex-col items-center justify-center gap-1"
-              :class="currentStep === 2 ? 'bg-white shadow-sm border border-slate-200 text-[#0D1DAD]' : 'text-slate-400 hover:text-slate-600'"
-            >
-              <div class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black" :class="currentStep === 2 ? 'bg-[#0D1DAD] text-white' : 'bg-slate-200 text-slate-600'">2</div>
-              <span class="text-[11px] truncate">2. Payment</span>
-            </button>
-
-            <button 
-              type="button"
-              @click="currentStep = 3"
-              class="py-2 px-1 rounded-xl transition-all flex flex-col items-center justify-center gap-1"
-              :class="currentStep === 3 ? 'bg-white shadow-sm border border-slate-200 text-[#0D1DAD]' : 'text-slate-400 hover:text-slate-600'"
-            >
-              <div class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black" :class="currentStep === 3 ? 'bg-[#0D1DAD] text-white' : 'bg-slate-200 text-slate-600'">3</div>
-              <span class="text-[11px] truncate">3. Verification</span>
-            </button>
-          </div>
+      <!-- ─── PAYMENT RECEIVED, TICKET BEING FINALISED ─── -->
+      <div v-else-if="paymentStatus === 'ticketing'" class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-10 w-full max-w-xl shadow-xl text-center">
+        <div class="w-16 h-16 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-5 border border-amber-100">
+          <Clock class="w-8 h-8 animate-pulse" />
         </div>
-
-        <!-- ── STEP 1: RESERVATION SUMMARY ── -->
-        <div v-if="currentStep === 1" class="p-4 sm:p-7 space-y-5">
-          <!-- Hold Advisory Notice -->
-          <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-4 flex items-start gap-3">
-            <Clock class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-            <div class="text-xs text-amber-900 leading-relaxed">
-              <strong class="font-bold">Your reservation is active.</strong> Your seats are secured on hold. Please complete bank settlement within 24 hours to finalize ticket issuance.
-            </div>
-          </div>
-
-          <!-- Ticket Pass Card -->
-          <div class="bg-slate-50 rounded-2xl border border-slate-200/90 p-4 sm:p-5 relative overflow-hidden">
-            <div class="flex items-center justify-between pb-3.5 border-b border-dashed border-slate-300">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center">
-                  <img v-if="confirmedFlightSummary?.airlineLogo" :src="confirmedFlightSummary.airlineLogo" class="h-full w-full object-contain" />
-                  <Plane v-else class="w-5 h-5 text-[#0D1DAD]" />
-                </div>
-                <div>
-                  <span class="text-[10px] font-bold uppercase text-slate-400">Carrier</span>
-                  <p class="text-xs font-black text-slate-900">{{ confirmedFlightSummary?.airline || 'Verified Airline Partner' }}</p>
-                </div>
-              </div>
-
-              <div class="text-right">
-                <span class="text-[10px] font-bold uppercase text-slate-400">Status</span>
-                <span class="block text-xs font-black text-amber-600">Pending Settlement</span>
-              </div>
-            </div>
-
-            <!-- Route & Date Row -->
-            <div class="pt-3.5 flex items-center justify-between gap-4">
-              <div>
-                <span class="text-[10px] font-bold uppercase text-slate-400">Flight Route</span>
-                <p class="text-sm font-black text-slate-900">{{ confirmedFlightSummary?.route || 'Confirmed Itinerary' }}</p>
-              </div>
-
-              <div class="text-right">
-                <span class="text-[10px] font-bold uppercase text-slate-400">Travel Date</span>
-                <p class="text-xs font-black text-slate-900">{{ confirmedFlightSummary?.dates || 'Pending Confirmation' }}</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Step 1 Actions -->
-          <div class="pt-2 flex flex-col sm:flex-row gap-3">
-            <button 
-              type="button" 
-              @click="currentStep = 2" 
-              class="w-full sm:flex-1 py-3.5 px-6 bg-[#0D1DAD] hover:bg-[#002a66] text-white rounded-full font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
-            >
-              <span>View Payment Details</span>
-              <ArrowRight class="w-4 h-4" />
-            </button>
-            <button 
-              type="button" 
-              @click="goToManageBookings" 
-              class="w-full sm:w-auto py-3.5 px-6 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full font-bold text-xs sm:text-sm transition-all"
-            >
-              Manage Booking
-            </button>
-          </div>
+        <h1 class="text-xl sm:text-2xl font-black text-gray-950 tracking-tight mb-2">Payment received</h1>
+        <p class="text-xs sm:text-sm text-gray-500 font-medium leading-relaxed max-w-md mx-auto">
+          We have received your payment. We are finalising your ticket with the airline now — you will receive your e-ticket by email as soon as it is issued.
+        </p>
+        <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mt-5 font-semibold leading-relaxed">
+          No ticket has been issued yet. Please do not make another booking. Our ticketing team has been alerted and is monitoring this booking.
+        </p>
+        <div class="pt-5 flex flex-col sm:flex-row gap-3">
+          <button type="button" @click="refreshStatus"
+            class="w-full sm:flex-1 py-3.5 px-6 bg-[#0D1DAD] hover:bg-[#002a66] text-white rounded-full font-bold text-xs sm:text-sm shadow-md transition-all">
+            Refresh status
+          </button>
+          <button type="button" @click="goHome"
+            class="w-full sm:flex-1 py-3.5 px-6 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full font-bold text-xs sm:text-sm transition-all">
+            Back to Home
+          </button>
         </div>
+      </div>
 
-        <!-- ── STEP 2: BANK SETTLEMENT (TABBED BY CURRENCY) ── -->
-        <div v-else-if="currentStep === 2" class="p-4 sm:p-7 space-y-5">
-          
-          <!-- Instructions header -->
-          <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-4 flex items-start gap-3">
-            <Building2 class="w-5 h-5 text-[#0D1DAD] shrink-0 mt-0.5" />
-            <div class="text-xs text-blue-950 leading-relaxed">
-              <strong class="font-bold">Official Bank Settlement Accounts.</strong> Transfer the total to any of the accounts below using reference <strong class="font-mono text-[#0D1DAD] bg-blue-100 px-1.5 py-0.5 rounded">{{ bookingRef }}</strong> as the transaction memo.
-            </div>
-          </div>
-
-          <!-- Currency Selector Tabs (avoids massive vertical page scroll) -->
-          <div v-if="bankAccounts.length > 1" class="flex flex-wrap p-1 bg-slate-100 rounded-2xl gap-1">
-            <button 
-              v-for="(acc, i) in bankAccounts" 
-              :key="i"
-              type="button"
-              @click="selectedBankIdx = i"
-              class="flex-1 min-w-[120px] py-2 px-3 rounded-xl text-xs font-bold transition-all text-center"
-              :class="selectedBankIdx === i ? 'bg-white shadow-sm text-[#0D1DAD] font-extrabold' : 'text-slate-500 hover:text-slate-800'"
-            >
-              {{ acc.bankName === 'Zelle' ? 'Zelle® (Scan & Pay)' : `${acc.bankName} (${acc.currency})` }}
-            </button>
-          </div>
-
-          <!-- Active Bank Account Details Box -->
-          <div v-if="loadingBankAccounts" class="p-8 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl">
-            Loading settlement credentials...
-          </div>
-
-          <!-- Zelle QR Card Display -->
-          <div v-else-if="activeBank && (activeBank.bankName === 'Zelle' || activeBank.qrCodeUrl)" class="bg-gradient-to-b from-purple-50/70 to-white rounded-2xl p-4 sm:p-5 border border-purple-200 space-y-4 text-center">
-            <div class="flex items-center justify-between pb-3 border-b border-purple-100">
-              <div class="text-left">
-                <span class="text-[10px] font-bold uppercase text-purple-400 block">Payment Method</span>
-                <span class="text-base font-black text-[#7414CA]">Zelle® Instant Payment</span>
-              </div>
-              <span class="text-[10px] font-black uppercase tracking-wider text-purple-700 bg-purple-100 px-2.5 py-1 rounded-md">
-                Instant Settlement
-              </span>
-            </div>
-
-            <!-- Zelle QR Card Display -->
-            <div class="bg-white p-4 sm:p-6 rounded-2xl border border-purple-100 shadow-md max-w-sm mx-auto space-y-3">
-              <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-purple-50 text-[#7414CA] rounded-full text-xs font-extrabold">
-                <span>Scan in your banking app to pay</span>
-              </div>
-              <div class="flex justify-center p-2 bg-slate-50/60 rounded-xl border border-purple-50">
-                <img :src="activeBank.qrCodeUrl || '/zelle-qr.png'" alt="Zelle QR Code" class="w-56 h-auto object-contain rounded-lg" />
-              </div>
-              <div class="space-y-0.5">
-                <h4 class="text-base font-black text-gray-900 tracking-tight">{{ activeBank.accountName || 'FLYBETH LLC' }}</h4>
-                <p class="text-xs font-mono font-bold text-purple-700">at {{ activeBank.accountNumber || 'flybeth' }}</p>
-              </div>
-            </div>
-
-            <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900 text-left leading-relaxed">
-              <strong class="font-bold">Zelle Memo Note:</strong> Please include your reservation code <strong class="font-mono font-bold text-amber-950">{{ bookingRef }}</strong> in your Zelle transfer memo for immediate automated clearance.
-            </div>
-          </div>
-
-          <div v-else-if="activeBank" class="bg-slate-50/90 rounded-2xl p-4 sm:p-5 border border-slate-200/90 space-y-3.5">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-200/80">
-              <div>
-                <span class="text-[10px] font-bold uppercase text-slate-400 block">Bank Name</span>
-                <span class="text-sm font-black text-slate-900">{{ activeBank.bankName }}</span>
-              </div>
-              <span class="text-[10px] font-black uppercase tracking-wider text-blue-700 bg-blue-100/70 px-2.5 py-1 rounded-md">
-                {{ activeBank.currency }} Settlement
-              </span>
-            </div>
-
-            <!-- Account Number Row with Copy -->
-            <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center justify-between">
-              <div>
-                <span class="text-[10px] font-bold uppercase text-slate-400 block">Account Number</span>
-                <span class="font-mono text-base sm:text-lg font-black text-slate-950 tracking-wider">{{ activeBank.accountNumber }}</span>
-              </div>
-              <button 
-                type="button"
-                @click="copyAccount(activeBank.accountNumber)"
-                class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#0D1DAD] text-xs font-bold transition-all flex items-center gap-1.5"
-              >
-                <Copy v-if="!copiedAccount" class="w-3.5 h-3.5" />
-                <Check v-else class="w-3.5 h-3.5 text-emerald-600" />
-                <span>{{ copiedAccount ? 'Copied' : 'Copy' }}</span>
-              </button>
-            </div>
-
-            <div class="text-xs text-slate-700">
-              <span class="text-slate-400 font-semibold block text-[10px] uppercase">Beneficiary Name</span>
-              <span class="font-bold text-slate-900">{{ activeBank.accountName }}</span>
-            </div>
-
-            <!-- Wells Fargo Multi-Routing or Standard Routing -->
-            <div v-if="activeBank.bankName === 'Wells Fargo' || activeBank.bankName === 'WellsFargo'" class="space-y-2 pt-1 text-xs">
-              <div class="bg-white p-2.5 rounded-xl border border-slate-200 flex items-center justify-between">
-                <div>
-                  <span class="text-slate-400 font-bold block text-[10px] uppercase">Direct Deposit & Electronic Payments (ACH)</span>
-                  <span class="font-mono font-bold text-slate-900">{{ activeBank.routingNumber || '111900659' }}</span>
-                </div>
-                <button type="button" @click="copyAccount(activeBank.routingNumber || '111900659')" class="text-xs text-[#0D1DAD] hover:underline font-bold">Copy</button>
-              </div>
-              <div class="bg-white p-2.5 rounded-xl border border-slate-200 flex items-center justify-between">
-                <div>
-                  <span class="text-slate-400 font-bold block text-[10px] uppercase">Domestic Wire Transfer</span>
-                  <span class="font-mono font-bold text-slate-900">{{ activeBank.domesticWireRouting || '121000248' }}</span>
-                </div>
-                <button type="button" @click="copyAccount(activeBank.domesticWireRouting || '121000248')" class="text-xs text-[#0D1DAD] hover:underline font-bold">Copy</button>
-              </div>
-              <div class="bg-white p-2.5 rounded-xl border border-slate-200 flex items-center justify-between">
-                <div>
-                  <span class="text-slate-400 font-bold block text-[10px] uppercase">International Wire Transfer (SWIFT / BIC)</span>
-                  <span class="font-mono font-bold text-slate-900">{{ activeBank.swiftCode || 'WFBIUS6S' }}</span>
-                </div>
-                <button type="button" @click="copyAccount(activeBank.swiftCode || 'WFBIUS6S')" class="text-xs text-[#0D1DAD] hover:underline font-bold">Copy</button>
-              </div>
-            </div>
-
-            <div v-else-if="activeBank.routingNumber || activeBank.swiftCode" class="grid grid-cols-2 gap-2 text-xs pt-1">
-              <div v-if="activeBank.routingNumber" class="bg-white p-2.5 rounded-xl border border-slate-100">
-                <span class="text-slate-400 font-bold block text-[10px] uppercase">Routing / Sort</span>
-                <span class="font-mono font-bold text-slate-900">{{ activeBank.routingNumber }}</span>
-              </div>
-              <div v-if="activeBank.swiftCode" class="bg-white p-2.5 rounded-xl border border-slate-100">
-                <span class="text-slate-400 font-bold block text-[10px] uppercase">SWIFT / BIC</span>
-                <span class="font-mono font-bold text-slate-900">{{ activeBank.swiftCode }}</span>
-              </div>
-            </div>
-
-            <div class="p-3 bg-amber-50/80 rounded-xl border border-amber-200/70 text-xs text-amber-900 leading-relaxed">
-              <strong class="font-bold">Required Payment Memo:</strong> Please write your booking reference <strong class="font-mono font-bold text-amber-950">{{ bookingRef }}</strong> in your bank transfer narration/memo.
-            </div>
-          </div>
-
-          <!-- Email Delivery Feature -->
-          <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <Mail class="w-4 h-4 text-[#0D1DAD]" />
-                <span>Receive Details in Your Email</span>
-              </span>
-              <span v-if="emailSent" class="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
-                <Check class="w-3 h-3" /> Sent!
-              </span>
-            </div>
-
-            <div class="flex gap-2">
-              <input 
-                v-model="customerEmail" 
-                type="email" 
-                placeholder="Enter email address" 
-                class="flex-1 px-3.5 py-2 text-xs rounded-xl bg-white border border-slate-200 focus:outline-none focus:border-[#0D1DAD] transition-all"
-              />
-              <button 
-                type="button" 
-                @click="sendBankDetailsToEmail"
-                :disabled="isSendingEmail || !customerEmail"
-                class="px-4 py-2 bg-slate-900 hover:bg-black disabled:opacity-50 text-white rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5"
-              >
-                <span>{{ isSendingEmail ? 'Sending...' : 'Send to Email' }}</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Step 2 Navigation Buttons -->
-          <div class="pt-2 flex flex-col sm:flex-row gap-3">
-            <button 
-              type="button" 
-              @click="currentStep = 3" 
-              class="w-full sm:flex-1 py-3.5 px-6 bg-[#0D1DAD] hover:bg-[#002a66] text-white rounded-full font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
-            >
-              <span>I've Sent the Payment</span>
-              <CheckCircle2 class="w-4 h-4" />
-            </button>
-            <button 
-              type="button" 
-              @click="currentStep = 1" 
-              class="w-full sm:w-auto py-3.5 px-6 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5"
-            >
-              <ArrowLeft class="w-4 h-4" />
-              <span>Back</span>
-            </button>
-          </div>
+      <!-- ─── PAYMENT NOT COMPLETED / BOOKING NOT CONFIRMED ─── -->
+      <div v-else class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-10 w-full max-w-xl shadow-xl text-center">
+        <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mx-auto mb-5 border border-slate-200">
+          <ShieldCheck class="w-8 h-8" />
         </div>
-
-        <!-- ── STEP 3: PAYMENT VERIFICATION & CONCIERGE ── -->
-        <div v-else class="p-4 sm:p-7 space-y-5 text-center">
-          
-          <div class="w-16 h-16 rounded-full bg-blue-50 text-[#0D1DAD] flex items-center justify-center mx-auto border border-blue-100 shadow-sm">
-            <Clock class="w-8 h-8 animate-pulse" />
-          </div>
-
-          <div>
-            <h3 class="text-base sm:text-lg font-black text-slate-900">Settlement Under Verification</h3>
-            <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1 leading-relaxed">
-              Thank you for initiating your bank transfer. Our finance department automatically reconciles incoming deposits using reference <strong class="font-mono text-slate-900">{{ bookingRef }}</strong>.
-            </p>
-          </div>
-
-          <!-- Timeline status -->
-          <div class="text-left bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/90 space-y-3">
-            <div class="flex items-start gap-3">
-              <div class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">✓</div>
-              <div>
-                <h5 class="text-xs font-bold text-slate-900">1. Booking Reserved</h5>
-                <p class="text-[11px] text-slate-500">Seats held on the global travel reservation system.</p>
-              </div>
-            </div>
-
-            <div class="flex items-start gap-3">
-              <div class="w-6 h-6 rounded-full bg-blue-100 text-[#0D1DAD] flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</div>
-              <div>
-                <h5 class="text-xs font-bold text-slate-900">2. Bank Verification</h5>
-                <p class="text-[11px] text-slate-500">Deposit is reconciled (usually within 15–30 minutes during banking hours).</p>
-              </div>
-            </div>
-
-            <div class="flex items-start gap-3">
-              <div class="w-6 h-6 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</div>
-              <div>
-                <h5 class="text-xs font-bold text-slate-900">3. E-Ticket Issuance</h5>
-                <p class="text-[11px] text-slate-500">Official airline e-ticket and invoice dispatched to your inbox.</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Concierge Support Card -->
-          <div class="bg-blue-50/60 border border-blue-100 rounded-2xl p-4 flex items-center justify-between text-left">
-            <div>
-              <span class="text-[10px] font-bold text-blue-900 uppercase tracking-wider block">Priority Support</span>
-              <span class="text-xs text-blue-700">Call 1-844-FLYBETH or reach out via 24/7 Live Chat.</span>
-            </div>
-            <a 
-              href="tel:1-844-FLYBETH" 
-              class="px-3.5 py-1.5 bg-white border border-blue-200 text-[#0D1DAD] text-xs font-bold rounded-xl shadow-sm hover:bg-slate-50 transition-colors"
-            >
-              Call Concierge
-            </a>
-          </div>
-
-          <!-- Step 3 Final Buttons -->
-          <div class="pt-2 flex flex-col sm:flex-row gap-3">
-            <button 
-              type="button" 
-              @click="goToManageBookings" 
-              class="w-full sm:flex-1 py-3.5 px-6 bg-[#0D1DAD] hover:bg-[#002a66] text-white rounded-full font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all"
-            >
-              Track in Self-Service Portal
-            </button>
-            <button 
-              type="button" 
-              @click="goHome" 
-              class="w-full sm:flex-1 py-3.5 px-6 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-full font-bold text-xs sm:text-sm transition-all"
-            >
-              Back to Home
-            </button>
-          </div>
+        <h1 class="text-xl sm:text-2xl font-black text-gray-950 tracking-tight mb-2">Payment not completed</h1>
+        <p class="text-xs sm:text-sm text-gray-500 font-medium leading-relaxed max-w-md mx-auto">
+          This booking is not confirmed and no ticket has been issued. We only issue a booking reference and ticket after your payment is confirmed.
+        </p>
+        <p class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 mt-5 font-semibold leading-relaxed">
+          If money left your account, please contact our 24/7 support with your payment receipt — do not book again.
+        </p>
+        <div class="pt-5 flex flex-col sm:flex-row gap-3">
+          <button type="button" @click="goToManageBookings"
+            class="w-full sm:flex-1 py-3.5 px-6 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full font-bold text-xs sm:text-sm transition-all">
+            Find my booking
+          </button>
+          <button type="button" @click="goHome"
+            class="w-full sm:flex-1 py-3.5 px-6 bg-[#0D1DAD] hover:bg-[#002a66] text-white rounded-full font-bold text-xs sm:text-sm shadow-md transition-all">
+            Back to Home
+          </button>
         </div>
-
       </div>
 
     </main>
@@ -532,9 +194,12 @@ const route = useRoute()
 const router = useRouter()
 const { trackAction } = useTracking()
 
-const bookingRef = computed(() => (route.query.pnr as string) || '')
+const queryPnr = computed(() => (route.query.pnr as string) || '')
+const bookingRef = ref('')
 const orderId = computed(() => (route.query.orderId as string) || '')
-const paymentStatus = ref((route.query.status as string) || 'booked')
+// Never trust a status in the URL — the booking is fetched from the server and
+// the reference is only shown once payment is confirmed and the ticket issued.
+const paymentStatus = ref('pending_payment')
 const checkoutToken = computed(() => (route.query.checkout_token as string) || (route.query.token as string) || (route.query.reference as string) || '')
 const provider = computed(() => (route.query.provider as string) || '')
 const isAuthorizing = ref(false)
@@ -657,12 +322,58 @@ const confirmedFlightSummary = computed(() => {
   }
 })
 
+const loadBookingState = async () => {
+  try {
+    let bkg: any = null
+    if (orderId.value) {
+      const { data } = await bookingsApi.getByOrder(orderId.value)
+      bkg = data?.data || data
+    } else if (queryPnr.value) {
+      const { data } = await bookingsApi.getByPnr(queryPnr.value)
+      bkg = data?.data || data
+    }
+
+    // Unpaid bookings only return a minimal status from the server.
+    if (!bkg || bkg.referencePending || !bkg.pnr) {
+      paymentStatus.value = 'pending_payment'
+      bookingRef.value = ''
+      return
+    }
+
+    if (bkg.flights?.[0]) confirmedFlight.value = bkg.flights[0]
+    if (bkg.contactDetails?.email && !customerEmail.value) {
+      customerEmail.value = bkg.contactDetails.email
+    }
+
+    const paymentOk = bkg.payment?.status === 'success' || ['ticketed', 'confirmed'].includes(bkg.status)
+    if (bkg.status === 'ticketed') {
+      paymentStatus.value = 'success'
+      bookingRef.value = bkg.pnr || ''
+    } else if (paymentOk) {
+      paymentStatus.value = 'ticketing'
+      bookingRef.value = ''
+    } else {
+      paymentStatus.value = 'pending_payment'
+      bookingRef.value = ''
+    }
+  } catch (error) {
+    console.error('Could not load booking:', error)
+    if (paymentStatus.value !== 'success') paymentStatus.value = 'pending_payment'
+  }
+}
+
+const refreshStatus = async () => {
+  isAuthorizing.value = true
+  await loadBookingState()
+  isAuthorizing.value = false
+}
+
 onMounted(async () => {
   if (import.meta.client) {
     try {
       const saved = sessionStorage.getItem('selectedFlight')
       if (saved) confirmedFlight.value = JSON.parse(saved)
-      
+
       const savedEmail = sessionStorage.getItem('customerEmail') || sessionStorage.getItem('checkoutEmail')
       if (savedEmail) customerEmail.value = savedEmail
     } catch {
@@ -670,50 +381,31 @@ onMounted(async () => {
     }
   }
 
-  // Fallback: If not in sessionStorage, load directly from PNR
-  if (bookingRef.value && !confirmedFlight.value) {
-    try {
-      const { data } = await bookingsApi.getByPnr(bookingRef.value)
-      const bkg = data.data || data
-      if (bkg) {
-        if (bkg.flights?.[0]) {
-          confirmedFlight.value = bkg.flights[0]
-        }
-        if (bkg.contactDetails?.email && !customerEmail.value) {
-          customerEmail.value = bkg.contactDetails.email
-        }
+  isAuthorizing.value = true
+  try {
+    // Verify with the gateway only when we actually have a verification token.
+    if (paymentStatus.value !== 'success' && checkoutToken.value && provider.value && orderId.value) {
+      try {
+        await paymentsApi.verifyPayment({
+          bookingId: orderId.value,
+          provider: provider.value,
+          checkoutToken: checkoutToken.value,
+        })
+      } catch (error) {
+        console.error('Failed to verify payment:', error)
       }
-    } catch (e) {
-      // ignore
     }
-  }
-
-  if (paymentStatus.value === 'success' && checkoutToken.value && provider.value) {
-    isAuthorizing.value = true
-    try {
-      await paymentsApi.verifyPayment({
-        bookingId: orderId.value,
-        provider: provider.value,
-        checkoutToken: checkoutToken.value
-      })
-      paymentStatus.value = 'success'
-    } catch (error) {
-      console.error('Failed to verify payment:', error)
-      paymentStatus.value = 'pending_payment'
-    } finally {
-      isAuthorizing.value = false
-    }
+    // The server is the source of truth for paid/ticketed state.
+    await loadBookingState()
+  } finally {
+    isAuthorizing.value = false
   }
 
   trackAction('booking_completed', {
     pnr: bookingRef.value,
     orderId: orderId.value,
-    status: paymentStatus.value
+    status: paymentStatus.value,
   })
-
-  if (paymentStatus.value !== 'success') {
-    fetchBankAccounts()
-  }
 })
 
 const goHome = () => {

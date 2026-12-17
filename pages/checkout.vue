@@ -835,7 +835,7 @@ const initAfterpay = (token) => {
           provider: 'afterpay',
           checkoutToken: token,
         })
-        router.push(`/confirmation?pnr=${afterpayPnr.value}&status=success`)
+        router.push(`/confirmation?orderId=${afterpayOrderId.value}&status=success`)
       } catch (err) {
         showToast({ title: 'Payment Failed', message: 'Afterpay authorization failed on backend', toastType: 'error' })
         isAuthorizingAfterpay.value = false
@@ -906,7 +906,7 @@ const initCashApp = async () => {
           bookingId: cashAppOrderId.value,
           grantId: grantId
         })
-        router.push(`/confirmation?pnr=${cashAppPnr.value}&status=success`)
+        router.push(`/confirmation?orderId=${cashAppOrderId.value}&status=success`)
       } catch (err) {
         showToast({ title: 'Payment Failed', message: 'Cash App authorization failed on backend', toastType: 'error' })
         isAuthorizingCashApp.value = false
@@ -973,7 +973,7 @@ const authorizeKlarnaPayment = () => {
            provider: 'klarna',
            checkoutToken: res.authorization_token
          })
-         router.push(`/confirmation?pnr=${klarnaPnr.value}&status=success`)
+         router.push(`/confirmation?orderId=${klarnaOrderId.value}&status=success`)
       } catch (err) {
          showToast({ title: 'Payment Failed', message: 'Klarna authorization failed on backend', toastType: 'error' })
          isAuthorizingKlarna.value = false
@@ -1637,25 +1637,6 @@ const handleEmailBlur = async () => {
 
 const paymentRef = ref<any>(null)
 
-const handleHold = () => {
-  if (!bookingRulesAccepted.value) {
-    rulesValidationTriggered.value = true
-    showToast({
-      title: 'Mandatory Agreement Required',
-      message: 'You must review and accept the Booking Rules & Non-Refundable Policy before proceeding.',
-      toastType: 'error'
-    })
-    const el = document.getElementById('booking-rules-section')
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    return
-  }
-  if (paymentRef.value) {
-    paymentRef.value.handleHold()
-  } else {
-    handlePayment({ provider: 'manual', paymentModel: 'on_hold' })
-  }
-}
-
 const handlePayNow = () => {
   if (!bookingRulesAccepted.value) {
     rulesValidationTriggered.value = true
@@ -1933,15 +1914,15 @@ const handleWalletAuthorize = async (paymentInfo: any) => {
       const { data: rawData } = await bookingsApi.create(payload)
       const booking = rawData?.data || rawData;
 
-      if (booking && booking.pnr) {
-        // Save these for the capture step
+      if (booking && booking._id) {
+        // Save these for the capture step. No reference is shown before payment.
         sessionStorage.setItem('walletBookingId', booking._id)
-        sessionStorage.setItem('walletBookingPnr', booking.pnr)
+        if (booking.pnr) sessionStorage.setItem('walletBookingPnr', booking.pnr)
 
         const initResponse = await paymentsApi.initialize({
           bookingId: booking._id,
           provider: 'paypal',
-          callbackUrl: `${window.location.origin}/confirmation?pnr=${booking.pnr}&orderId=${booking._id}&status=success&provider=paypal`,
+          callbackUrl: `${window.location.origin}/confirmation?orderId=${booking._id}&status=success&provider=paypal`,
         });
 
         const responseData = initResponse.data?.data || initResponse.data;
@@ -1990,7 +1971,7 @@ const handleWalletAuthorize = async (paymentInfo: any) => {
       })
 
       clearCheckoutState()
-      router.push(`/confirmation?pnr=${pnr}&status=success`)
+      router.push(`/confirmation?orderId=${bookingId}&status=success`)
 
     } catch (err: any) {
       showToast({ title: "Capture Failed", message: err.message || "Failed to capture payment", toastType: "error" })
@@ -2028,7 +2009,7 @@ const handlePayment = async (paymentInfo: any) => {
     // confirmed separately (platform inventory is fulfilled by POST /bookings).
     await syncSupplierBooking()
 
-    if (booking && booking.pnr) {
+    if (booking && booking._id) {
       // Handle BNPL or any payment that requires redirection
       if (
         [
@@ -2048,7 +2029,7 @@ const handlePayment = async (paymentInfo: any) => {
           const initResponse = await paymentsApi.initialize({
             bookingId: booking._id,
             provider: paymentInfo.provider,
-            callbackUrl: `${window.location.origin}/confirmation?pnr=${booking.pnr}&orderId=${booking._id}&status=success&provider=${paymentInfo.provider}`,
+            callbackUrl: `${window.location.origin}/confirmation?orderId=${booking._id}&status=success&provider=${paymentInfo.provider}`,
           });
           
           const responseData = initResponse.data?.data || initResponse.data;
@@ -2103,7 +2084,7 @@ const handlePayment = async (paymentInfo: any) => {
       // For payments that don't require redirection
       clearCheckoutState();
       const finalStatus = (booking.payment?.status === 'success' || booking.status === 'ticketed') ? 'success' : 'booked';
-      router.push(`/confirmation?pnr=${booking.pnr}&status=${finalStatus}`);
+      router.push(`/confirmation?orderId=${booking._id}&status=${finalStatus}`);
     } else {
       throw new Error('Booking response was invalid')
     }

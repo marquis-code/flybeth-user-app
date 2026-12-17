@@ -10,6 +10,9 @@ export const bookingsApi = {
     getByPnr(pnr: string) {
         return GATEWAY_ENDPOINT.get(`/bookings/reference/${pnr}`);
     },
+    getByOrder(orderId: string) {
+        return GATEWAY_ENDPOINT.get(`/bookings/order/${orderId}`);
+    },
     downloadReceipt(pnr: string) {
         return GATEWAY_ENDPOINT.get(`/bookings/reference/${pnr}/receipt`, { responseType: 'blob' });
     },
